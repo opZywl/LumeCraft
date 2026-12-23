@@ -5,7 +5,7 @@ const stage=$('#stage'), lamp=$('#lamp'), panel=$('#settings'), video=$('video')
 const params=['radius','brightness','range','sensitivity']
 const s={on:false,x:.5,y:.5,markers:false,torch:false,mode:'sensor'}
 let mode='sensor', socket, confirmed=false, post=false, posting=false, connected=false
-let latest, frame, wake, hide, fallback, stream, revision=0, seen=0, pendingCenter=true
+let aspect=16/9, latest, frame, wake, hide, fallback, stream, revision=0, seen=0, pendingCenter=true
 let lastSend=0,dirty=true,press,hold,consumed=false
 const preview=document.createElement('canvas')
 const ctx=preview.getContext('2d',{willReadFrequently:true})
@@ -33,7 +33,7 @@ function connect() {
   socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/beam')
   const timeout=setTimeout(()=>{if(!confirmed) socket.close()},2500)
   socket.onopen=mark
-  socket.onmessage=e=>{if(e.data==='ok') { confirmed=true; status(true);clearTimeout(timeout) }}
+  socket.onmessage=e=>{if(e.data.startsWith('ok ')) { aspect=Number(e.data.slice(3))||16/9;confirmed=true; status(true);clearTimeout(timeout) }}
   socket.onclose=()=>{
     clearTimeout(timeout); status(false)
     if(!confirmed) {post=true;mark()}
@@ -71,7 +71,7 @@ function orient(e) {
   if(pendingCenter) calibrate()
   if(!frame) return
   clearTimeout(fallback)
-  aim(project(frame,latest,s.sensitivity),.53)
+  aim(project(frame,latest,s.sensitivity,aspect),.53)
 }
 window.addEventListener('deviceorientation',orient)
 async function enableMotion() {
@@ -161,7 +161,7 @@ setInterval(()=>{
   ctx.drawImage(video,0,0,w,h)
   const pos=locate(ctx.getImageData(0,0,w,h))
   if(pos) {
-    aim(pos,seen?.67:1);seen=performance.now()
+    aim(pos,seen ? .67 : 1);seen=performance.now()
     if(s.mode!=='camera') {s.mode='camera';message('Tela localizada','Mantenha os quatro cantos visíveis')}
   } else if(performance.now()-seen>420 && s.mode!=='search') {
     s.mode='search'; seen=0; guide(); mark()

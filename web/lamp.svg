@@ -18,9 +18,9 @@
   <!-- Empunhadura e indicador -->
   <path fill="#34160a" d="M3 17h8v11H3z"/>
   <path fill="#963209" d="M3 18h8v9H3z"/>
-  <path fill="#c54c0d" d="M3 18h7v1H3zm0 2h7v1H3zm0 2h7v1H3zm0 2h7v1H3zm0 2h7v1H3z"/>
-  <path fill="#eb741d" d="M3 18h1v1H3zm0 2h1v1H3zm0 2h1v1H3zm0 2h1v1H3zm0 2h1v1H3z"/>
-  <path fill="#784013" d="M6 22h2v1H6z"/>
+  <path fill="#c54c0d" d="M3 18h7v1.2H3zm0 2.5h7v1.2H3zm0 2.5h7v1.2H3zm0 2.5h7v1.2H3z"/>
+  <path fill="#eb741d" d="M3 18h1v1.2H3zm0 2.5h1v1.2H3zm0 2.5h1v1.2H3zm0 2.5h1v1.2H3z"/>
+  <path fill="#6db026" d="M6 23h2v1.2H6z"/>
   <path fill="#a48b6b" d="M3 28h8v1H3z"/>
   <path fill="#e4bd88" d="M4 28h6v1H4z"/>
 </svg>
