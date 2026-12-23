@@ -29,7 +29,7 @@ export function normalize(p) {
 const initial = () => normalize({x:.5,y:.5,radius:.22,brightness:1,range:28,on:false})
 const content = {html:'text/html',css:'text/css',mjs:'text/javascript',svg:'image/svg+xml',png:'image/png'}
 const publicFiles = ['phone.html','phone.mjs','aim.mjs','lamp.svg','phone.css']
-const localFiles = ['desk.html','desk.mjs','desk.css','cave.svg']
+const localFiles = ['desk.html','desk.mjs','desk.css','cave.mjs']
 const loop = '127.0.0.1'
 const headers = {
   'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
@@ -50,13 +50,15 @@ export async function start({ip = addresses()[0]?.ip || loop, webPort=18443, pcP
   function transmit() {
     if (!game || !isPlaying()) return
     const {on,x,y,radius,brightness,range,markers}=state
-    udp.send(['LC1',+on,x,y,radius,brightness,range,+markers].join(' '),game,loop)
+    udp.send(['LC1',+(on && state.mode!=='search'),x,y,radius,brightness,range,+markers].join(' '),game,loop)
   }
   udp.on('message',(data,remote)=>{
     if(remote.address!==loop || data.length>48) return
     const match=/^LUME1 ([0-9.]+) ([01])$/.exec(data.toString())
     if(!match || !Number.isFinite(+match[1])) return
-    aspect=limit(+match[1],.5,4)
+    const ratio=limit(+match[1],.5,4)
+    if (aspect!==ratio && source?.readyState===1) source.send('ok '+ratio)
+    aspect=ratio
     rendering=match[2]==='1'
     game=remote.port
     gameSeen=Date.now()
@@ -113,7 +115,7 @@ export async function start({ip = addresses()[0]?.ip || loop, webPort=18443, pcP
         ws.on('error',()=>{})
         ws.on('message',data=>{
           if(!accept(data.toString(),ws)) return ws.close(1008)
-          if(!authenticated) { authenticated=true; ws.send('ok') }
+          if(!authenticated) { authenticated=true; ws.send('ok '+aspect) }
         })
         ws.on('close',()=>{clearTimeout(timer); if(source===ws) reset()})
       })
@@ -139,3 +141,4 @@ export async function start({ip = addresses()[0]?.ip || loop, webPort=18443, pcP
     return { desktopUrl, phoneOrigin, gamePort:udp.address().port, status, close }
   } catch(e) {close(); throw e}
 }
+

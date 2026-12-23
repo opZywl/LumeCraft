@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LumeCraft • Painel da lanterna</title>
+<link rel="icon" href="/lamp.svg">
+<link rel="stylesheet" href="/desk.css">
+<script src="/desk.mjs" type="module"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img src="/lamp.svg" alt="">Lume<span>Craft</span></div>
+  <div class="version">Minecraft Java <b>1.8.9</b></div>
+  <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.3Q12 12 12 13.4M12 16.5v.1"/></svg>Como usar</button>
+</div></header>
+<main class="wrap">
+  <div class="top"><div><p class="kicker">PAINEL DA LANTERNA</p><h1>Ilumine a caverna</h1></div>
+    <div id="connection"><i></i>Servidor local ativo</div>
+  </div>
+  <div class="layout">
+    <section class="viewer">
+      <div class="art"><canvas width="1280" height="720" aria-label="Caverna para testar a mira"></canvas>
+        <div id="live"><i></i><span>Prévia</span></div>
+        <button id="expand" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M9 20H4v-5m16 0v5h-5"/></svg></button>
+      </div>
+      <div class="meta"><div><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>Celular<strong id="phone">Aguardando</strong></span></div>
+      <div><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10"/></svg><span>Minecraft<strong id="game">Aguardando</strong></span></div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg><span>Controle<strong id="mode">Mouse</strong></span></div></div>
+    </section>
+    <aside>
+      <div id="pairing"><h2>Conecte o celular</h2><p>Na mesma rede Wi-Fi, leia o QR Code com a câmera do celular.</p>
+        <div class="qr"><img id="qr" alt="Código de conexão desta sessão"></div>
+        <p class="ip"><svg viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0M12 20v.1"/></svg><span id="ip"></span></p>
+      </div>
+      <div id="active" hidden><img src="/lamp.svg" alt=""><h2 id="power">Lanterna ligada</h2>
+        <p id="hint">Mova o celular para apontar o feixe.</p>
+        <dl><div><dt>Abertura</dt><dd id="radius"></dd></div><div><dt>Alcance</dt><dd id="range"></dd></div><div><dt>Brilho</dt><dd id="brightness"></dd></div><div><dt>Flash físico</dt><dd id="flash"></dd></div></dl>
+      </div>
+      <a id="try" target="_blank" rel="noopener">Testar no PC <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </aside>
+  </div>
+  <footer><svg viewBox="0 0 24 24"><path d="M8.5 17h7M10 21h4M8 14c0-2-3-2.5-3-6a7 7 0 0 1 14 0c0 3.5-3 4-3 6"/></svg><span id="tip">Mova o mouse sobre a caverna para experimentar a luz.</span></footer>
+</main>
+<dialog>
+  <form method="dialog"><button aria-label="Fechar">×</button></form>
+  <p class="kicker">GUIA RÁPIDO</p><h2>Da tela para o jogo</h2>
+  <ol>
+    <li><strong>Abra o Minecraft pelo Prism</strong><p>Escolha LumeCraft 1.8.9, entre em um mundo e mantenha o painel aberto.</p></li>
+    <li><strong>Escaneie o QR na mesma rede</strong><p>O endereço HTTPS usa um certificado local temporário. Confira o IP do painel. Se houver bloqueio, use “Testar no PC” ou consulte o guia do projeto.</p></li>
+    <li><strong>Aponte e toque na lanterna</strong><p>Com o celular em pé, aponte a traseira para o centro do monitor. Autorize o movimento. Segure a lanterna para recentralizar.</p></li>
+    <li><strong>Ajuste a mira e o flash</strong><p>Toque no fundo preto e abra os ajustes. Em Câmera, enquadre as quatro marcas rosas. Em Toque, arraste o dedo. O flash é opcional.</p></li>
+  </ol>
+</dialog>
+</body></html>
