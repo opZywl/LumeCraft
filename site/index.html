@@ -26,7 +26,7 @@
 <script>
 try {
   const choice=localStorage.getItem('lumecraft-lang')
-  if(document.documentElement.lang==='en' && (choice==='pt' || !choice && /^pt/i.test(navigator.language))) location.replace('pt-br/'+location.hash)
+  if(document.documentElement.lang==='en' && (choice==='pt' || !choice && /^pt/i.test(navigator.language) && !document.referrer.endsWith('/pt-br/'))) location.replace('pt-br/'+location.hash)
 } catch {}
 </script>
 <script type="module" src="{{base}}site.mjs"></script>

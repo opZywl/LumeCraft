@@ -115,6 +115,10 @@ async function motion() {
 async function language() {
   const page=await open({...desktop,locale:'pt-BR'})
   await page.waitForURL(home+'pt-br/')
+  const [tab]=await Promise.all([page.context().waitForEvent('page'),page.locator('#language').click({button:'middle'})])
+  await tab.waitForLoadState()
+  assert.equal(tab.url(),home,'o idioma vale em uma nova aba')
+  await tab.close()
   await page.locator('#language').click()
   await page.waitForURL(home)
   await page.reload()
@@ -129,8 +133,20 @@ async function calm() {
   const still=()=>page.evaluate(()=>document.querySelector('#cave').toDataURL())
   await page.waitForTimeout(300)
   const before=await still()
+  await page.evaluate(()=>{
+    const {prototype}=CanvasRenderingContext2D,{drawImage}=prototype
+    globalThis.drawn=0
+    prototype.drawImage=function(...image) {drawn++;return drawImage.apply(this,image)}
+  })
   await page.waitForTimeout(500)
+  assert.equal(await page.evaluate(()=>drawn),0,'a luz parada não redesenha')
   assert.equal(await still(),before,'a luz fica parada')
+  await page.locator('#lamp').click()
+  await page.waitForFunction(before=>document.querySelector('#cave').toDataURL()!==before,before)
+  await page.locator('#lamp').click()
+  await page.waitForFunction(before=>document.querySelector('#cave').toDataURL()===before,before)
+  await page.mouse.move(330,560)
+  await reach(page,'a luz segue o mouse',async()=>await light(page,330,560)>60)
   await page.context().close()
 }
 try {

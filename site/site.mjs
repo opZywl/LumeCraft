@@ -66,7 +66,7 @@ function resize() {
   const unit=lamp.offsetHeight/38
   pivot={x:lamp.offsetLeft+lamp.offsetWidth*.48,y:lamp.offsetTop+lamp.offsetHeight*.88}
   reach=lamp.offsetHeight*.88-4*unit;lens=6.6*unit
-  light??={...rest(0)}
+  if(!light || calm.matches && (light.x>width || light.y>height)) light=rest(0)
   goal={...light}
   wake()
 }
@@ -77,9 +77,10 @@ function rest(time) {
     : {x:width*(.58+.2*swing),y:height*(.45-.13*swing+.09*bob)}
 }
 function strength(time) {
+  if(calm.matches) return on?1:0
   const age=time-changed
   if(!on) return Math.max(0,1-age/90)
-  if(calm.matches || age>260) return 1
+  if(age>260) return 1
   return age<60?.85:age<130?.12:.4+.6*(age-130)/130
 }
 function shine(time) {
@@ -132,7 +133,7 @@ function draw(time) {
   if(power>0) shine(time)
   const lean=Math.atan2(light.x-pivot.x,pivot.y-light.y)*180/Math.PI
   lamp.style.transform='rotate('+clamp(lean,-100,100).toFixed(2)+'deg)'
-  wake()
+  if(!calm.matches) wake()
 }
 function wake() {if(!running && seen && !document.hidden) running=requestAnimationFrame(draw)}
 
@@ -142,12 +143,14 @@ function point(e) {
   if(tilting) {if(e.type==='pointerdown') frame=null;return}
   const box=hero.getBoundingClientRect()
   goal={x:clamp(e.clientX-box.left,0,width),y:clamp(e.clientY-box.top,0,height)}
+  wake()
 }
 hero.addEventListener('pointermove',point)
 hero.addEventListener('pointerdown',point)
 lamp.addEventListener('click',()=>{
   on=!on;changed=performance.now()
   lamp.setAttribute('aria-pressed',on)
+  wake()
 })
 
 function tilt(e) {
@@ -158,6 +161,7 @@ function tilt(e) {
   if(!tilting) {tilting=true;motion.hidden=true;hint.textContent=hint.dataset.motion}
   const p=project(frame,forward,1.5,width/height)
   goal={x:clamp(p.x,0,1)*width,y:clamp(p.y+.05,0,1)*height}
+  wake()
 }
 const Orientation=globalThis.DeviceOrientationEvent
 motion.hidden=!Orientation || !matchMedia('(pointer: coarse)').matches
@@ -187,3 +191,4 @@ copy.addEventListener('click',async()=>{
 new ResizeObserver(resize).observe(hero)
 new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;wake()}).observe(hero)
 document.addEventListener('visibilitychange',wake)
+calm.addEventListener('change',wake)
