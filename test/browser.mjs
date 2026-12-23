@@ -110,6 +110,13 @@ try{
  await trial.waitForSelector('#link.ok',{timeout:5000})
  await desk.waitForFunction(()=>document.querySelector('#phone').textContent==='Teste no PC')
  assert.equal(await desk.locator('#qr').isVisible(),true)
+ await trial.locator('#lamp').click()
+ await until('o teste no PC acende a luz',()=>b.status().on)
+ await trial.evaluate(()=>{
+   Object.defineProperty(document,'hidden',{get:()=>true})
+   for(let id=setTimeout(()=>{});id>0;id--) clearInterval(id)
+ })
+ for(let i=0;i<45;i++) {assert(b.status().on,'a luz do teste apagou com a janela coberta');await new Promise(r=>setTimeout(r,100))}
  await trial.close()
  assert.deepEqual(errors,[])
  const pcPort=+new URL(b.desktopUrl).port

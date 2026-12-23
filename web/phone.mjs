@@ -43,6 +43,7 @@ function connect() {
     aspect=Number(e.data.slice(3))||16/9
     heard=performance.now();worked=true;post=false
     if(!connected) status(true)
+    if(document.hidden && s.on) send()
   }
   ws.onclose=e=>{if(ws===socket) lose(e.code)}
 }

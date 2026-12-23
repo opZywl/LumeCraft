@@ -204,7 +204,7 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
     else await follow()
     panel.listen(pcPort,loop); await once(panel,'listening')
     desktopUrl='http://'+loop+':'+panel.address().port
-    timers.push(setInterval(()=>{ if(last && Date.now()-last>1300) reset() },100))
+    timers.push(setInterval(()=>{ if(last && Date.now()-last>(state.test?3500:1300)) reset() },100))
     timers.push(setInterval(()=>{
       for(const ws of peers.clients) {
         if(Date.now()-ws.seen>(ws.paired?10000:3000)) ws.terminate()
