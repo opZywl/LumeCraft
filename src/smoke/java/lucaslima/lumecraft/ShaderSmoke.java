@@ -5,7 +5,6 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.*;
 import static org.lwjgl.opengl.GL11.*;
 
-// Standalone integration test. Requires LWJGL 2 natives and a desktop OpenGL context.
 public final class ShaderSmoke {
     private static int red(int x,int y) {
         ByteBuffer pixel=BufferUtils.createByteBuffer(4);
@@ -40,9 +39,11 @@ public final class ShaderSmoke {
             check(glIsEnabled(GL_DEPTH_TEST) && glGetBoolean(GL_DEPTH_WRITEMASK),"GL state");
             check(lit>before+40 && outside==before,"Spotlight at center");
             wall(6);
-            shader.draw(new Link.State("LC1 1 0.25 0.25 0.22 1 28 1"));
+            shader.draw(new Link.State("LC1 1 0.25 0.25 0.22 1 28 0"));
             check(red(160,270)>before+40 && red(320,180)==before,"Motion and Y axis");
-            check(red(26,22)>245 && red(614,338)>245,"Markers");
+            shader.mark();
+            check(Math.abs(red(26,22)-128)<3 && Math.abs(red(614,338)-128)<3 && red(26,31)==0 && red(320,180)==before,"Markers");
+            check(!glIsEnabled(GL_SCISSOR_TEST),"Scissor state");
             wall(45);
             shader.draw(new Link.State("LC1 1 0.5 0.5 0.22 1 28 0"));
             check(red(320,180)==before,"Occlusion by distance");
