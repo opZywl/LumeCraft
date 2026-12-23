@@ -82,7 +82,7 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
     try { msg=JSON.parse(text) } catch { return denied }
     const clean=msg?.key===token && normalize(msg)
     if(!clean) return denied
-    const id=String(msg.id).slice(0,40)
+    const id=typeof msg.id==='string'?msg.id.slice(0,40):''
     if(retired.has(id)) return taken
     if(id!==owner) {
       if(owner) retired.add(owner)
@@ -128,7 +128,8 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
   }
   const peers=new WebSocketServer({noServer:true,maxPayload:768,perMessageDeflate:false})
   function guard(server,origin,local) {
-    server.maxConnections=32
+    server.maxConnections=128
+    server.setTimeout(10000)
     server.on('connection',socket=>{
       if([...connections].filter(s=>s.remoteAddress===socket.remoteAddress).length>=16) return socket.destroy()
       connections.add(socket)

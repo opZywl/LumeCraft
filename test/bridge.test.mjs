@@ -127,6 +127,16 @@ describe('ponte',{concurrency:true},()=>{
     ws.frame({key:'outra sessão'})
     assert.equal((await once(ws,'close'))[0],1008)
   })
+  test('uma mensagem malformada não derruba a ponte',{timeout:10000},async t=>{
+    const {host,open}=await setup(t)
+    for(const id of [{toString:0},[[]],null,7,undefined]) {
+      const ws=await open(),answer=once(ws,'message')
+      ws.frame({id,x:.4})
+      assert.match(String((await answer)[0]),/^ok /)
+      ws.close()
+    }
+    assert.equal(host.status().x,.4)
+  })
   test('um segundo Minecraft parado no menu não rouba o sinal',{timeout:10000},async t=>{
     const {host,say}=await setup(t)
     const menu=createSocket('udp4')
