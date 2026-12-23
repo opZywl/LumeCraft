@@ -21,6 +21,7 @@ footer{bottom:max(6dvh,env(safe-area-inset-bottom));flex-direction:column;gap:6p
 #detail,p,small{color:#a59f96;line-height:1.45;font-size:14px}
 dialog{padding:22px;border:1px solid #393632;background:#161513;color:#faf6f0;width:min(92%,430px);max-height:90dvh;border-radius:24px;overscroll-behavior:contain}
 dialog::backdrop{background:#000b}
+dialog,dialog::backdrop{touch-action:pan-y}
 h1{font-size:21px;margin:0}
 #done{color:#ffa248;font-weight:600}
 .row,.modes,dialog label{display:flex;align-items:center;justify-content:space-between}
