@@ -54,7 +54,7 @@ const headers = {
 
 export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, networks=reachable}={}) {
   const token = randomBytes(24).toString('base64url'), session = randomBytes(6).toString('base64url')
-  const connections = new Set(), retired = new Set(), certificates = new Map()
+  const connections = new Map(), retired = new Set(), certificates = new Map()
   let state = initial(), last=0, gameSeen=0, game=null, source=null, owner='', aspect=16/9, rendering=false
   let desktopUrl='', phone=null, phoneOrigin='', network=null, qr=null, changes=0, changing=false, closed=false
   const udp = createSocket('udp4')
@@ -105,7 +105,8 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
   const handler = local => async (req,res)=>{
     const send=(code,data='',mime='text/plain')=>res.writeHead(code,{...headers,'Content-Type':mime+'; charset=utf-8'}).end(data)
     const origin=local?desktopUrl:phoneOrigin
-    if (!origin || req.headers.host!==new URL(origin).host) return send(403)
+    if(!origin) return send(503)
+    if (req.headers.host!==new URL(origin).host) return send(403)
     const path=req.url
     try {
       if (req.method==='POST' && req.headers.origin===origin && (path==='/frame' || local && path==='/network')) {
@@ -131,8 +132,8 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
     server.maxConnections=128
     server.setTimeout(10000)
     server.on('connection',socket=>{
-      if([...connections].filter(s=>s.remoteAddress===socket.remoteAddress).length>=16) return socket.destroy()
-      connections.add(socket)
+      if([...connections.keys()].filter(s=>s.remoteAddress===socket.remoteAddress).length>=16) return socket.destroy()
+      connections.set(socket,server)
       socket.on('close',()=>connections.delete(socket))
     })
     server.on('upgrade',(req,socket,head)=>{
@@ -164,7 +165,7 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
     changing=true
     try {
       phone?.close()
-      phone?.closeAllConnections()
+      for(const [socket,server] of connections) if(server===phone) socket.destroy()
       phone=null; phoneOrigin=''; qr=null; network=null; changes++
       if(!next) return false
       const {private:key,cert}=await certificate(next.ip)
@@ -172,10 +173,10 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
       server.listen(webPort,next.ip)
       await once(server,'listening')
       server.on('error',()=>{})
-      const origin='https://'+next.ip+':'+server.address().port
-      const image=await QRCode.toDataURL(origin+'/#'+token,{width:420,margin:4,errorCorrectionLevel:'M'})
       if(closed) { server.close(); return false }
-      phone=server; phoneOrigin=origin; qr=image; network=next; changes++
+      phone=server; network=next; phoneOrigin='https://'+next.ip+':'+server.address().port
+      qr=await QRCode.toDataURL(phoneOrigin+'/#'+token,{width:420,margin:4,errorCorrectionLevel:'M'})
+      changes++
       return true
     } finally { changing=false }
   }
@@ -194,7 +195,7 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
     last=0; state=initial(); source=null
     for(const ws of peers.clients) ws.terminate()
     phone?.close(); panel.close()
-    for(const socket of connections) socket.destroy()
+    for(const socket of connections.keys()) socket.destroy()
     transmit(()=>{ try { udp.close() } catch {} })
   }
   try {

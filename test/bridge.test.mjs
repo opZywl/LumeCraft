@@ -180,6 +180,21 @@ describe('ponte',{concurrency:true},()=>{
     await sleep(1200)
     assert.equal((await pair()).ip,wsl.ip)
   })
+  test('trocar de rede solta até a conexão que ainda não terminou de abrir',{timeout:15000},async t=>{
+    const wifi={name:'Wi-Fi',ip:'127.0.0.2',virtual:false},cable={name:'Cabo',ip:'127.0.0.3',virtual:false}
+    const {host,request}=await setup(t,{ip:undefined,networks:()=>[wifi,cable]})
+    const opening=connect(new URL(host.phoneOrigin).port,wifi.ip)
+    await once(opening,'connect')
+    await sleep(50)
+    opening.on('error',()=>{})
+    let open=true
+    opening.on('close',()=>{open=false})
+    const change=await fetch(host.desktopUrl+'/network',{method:'POST',headers:{origin:host.desktopUrl},body:cable.ip})
+    assert.equal(change.status,204)
+    await sleep(200)
+    assert.equal(open,false)
+    assert.equal((await request('/')).code,200)
+  })
   test('encerrar apaga a luz no jogo e solta as conexões',{timeout:10000},async t=>{
     const {host,next,say,open}=await setup(t)
     say('LUME1 1.6 1')
