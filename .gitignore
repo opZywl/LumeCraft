@@ -1,12 +1,15 @@
 node_modules/
 .idea/
 build/
+run/
+.gradle/
 dist/
 *.log
 *.pem
 *.key
 *.p12
 .env*
+!.env.example
 .DS_Store
 *.jks
 *.iml

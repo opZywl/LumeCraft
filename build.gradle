@@ -1,0 +1,79 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined'
+}
+
+group = mod_group
+version = new JsonSlurper().parse(file('package.json')).version
+
+base {
+    archivesName = "LumeCraft-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(8)
+}
+
+sourceSets {
+    smoke
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+unimined.minecraft {
+    version minecraft_version
+    mappings {
+        mcp('stable', mcp_mappings)
+    }
+    minecraftForge {
+        loader forge_version
+    }
+    runs.config('client') {
+        jvmArgs '-Xmx1G'
+    }
+}
+
+unimined.minecraft(sourceSets.smoke) {
+    combineWith(sourceSets.main)
+    defaultRemapJar = false
+    runs.config('client') {
+        workingDir = file('run/smoke')
+        jvmArgs '-Xmx1G', "-Dlumecraft.output=${layout.buildDirectory.dir('smoke').get().asFile}"
+        args '--width', '1280', '--height', '720'
+    }
+}
+
+tasks.named('processResources', ProcessResources) {
+    def values = [version: project.version.toString(), mcversion: minecraft_version]
+    inputs.properties(values)
+    filesMatching(['mcmod.info', 'version.properties']) {
+        expand values
+    }
+}
+
+tasks.named('jar', Jar) {
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+['LinkSmoke', 'ShaderSmoke'].each { entry ->
+    tasks.register(entry.uncapitalize(), JavaExec) {
+        group = 'verification'
+        classpath = sourceSets.smoke.runtimeClasspath
+        mainClass = "lucaslima.lumecraft.${entry}"
+        javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    }
+}
+
+tasks.named('shaderSmoke') {
+    dependsOn 'smokePreRunClient'
+    systemProperty 'org.lwjgl.librarypath', file('run/smoke/natives')
+}

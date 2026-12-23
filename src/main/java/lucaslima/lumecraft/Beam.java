@@ -1,4 +1,4 @@
-package dev.lumecraft;
+package lucaslima.lumecraft;
 
 import java.io.InputStream;
 import java.nio.FloatBuffer;

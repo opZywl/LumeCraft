@@ -1,4 +1,4 @@
-package dev.lumecraft;
+package lucaslima.lumecraft;
 
 import java.io.IOException;
 import java.net.*;

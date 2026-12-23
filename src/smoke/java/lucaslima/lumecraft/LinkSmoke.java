@@ -1,4 +1,4 @@
-package dev.lumecraft;
+package lucaslima.lumecraft;
 
 public final class LinkSmoke {
     public static void main(String[] args) throws Exception {

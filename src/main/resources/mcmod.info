@@ -1,0 +1,4 @@
+[{
+  "modid":"lumecraft","name":"LumeCraft","description":"Lanterna controlada pelo celular",
+  "version":"${version}","mcversion":"${mcversion}","authorList":["opZywl"],"url":"https://github.com/opZywl/LumeCraft"
+}]

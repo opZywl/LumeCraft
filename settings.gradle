@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        maven { url = uri('https://maven.wagyourtail.xyz/releases') }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'xyz.wagyourtail.unimined' version "${unimined_version}"
+        id 'org.gradle.toolchains.foojay-resolver-convention' version "${foojay_resolver_version}"
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention'
+}
+
+rootProject.name = 'LumeCraft'

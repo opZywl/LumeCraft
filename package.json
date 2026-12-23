@@ -9,12 +9,15 @@
   },
   "scripts": {
     "start": "node host/main.mjs",
-    "build": "node scripts/build.mjs",
+    "preview": "node host/main.mjs --open",
+    "build": "node scripts/gradle.mjs build",
+    "minecraft": "node scripts/gradle.mjs runClient",
+    "install-mod": "node scripts/install.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.mjs",
     "test:link": "node test/link.mjs",
-    "install-mod": "node scripts/install.mjs",
-    "preview": "node host/main.mjs --open"
+    "test:shader": "node scripts/gradle.mjs shaderSmoke --console=plain --quiet",
+    "test:world": "node test/world.mjs"
   },
   "dependencies": {
     "qrcode": "1.5.4",
