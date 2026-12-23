@@ -75,6 +75,14 @@ async function layout(language,name,options) {
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
   await page.waitForTimeout(400)
   await page.screenshot({path:'build/previews/site-'+name+'.png'})
+  const covered=await page.evaluate(()=>{
+    for(const e of document.querySelectorAll('.pitch h1,.pitch p,.pitch .button')) e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*1.3+'px'
+    return [...document.querySelectorAll('.pitch .button')].filter(button=>{
+      const {left,top,width,height}=button.getBoundingClientRect()
+      return [.1,.3,.5,.7,.9].some(x=>[.2,.8].some(y=>document.elementFromPoint(left+width*x,top+height*y)!==button))
+    }).map(button=>button.textContent)
+  })
+  assert.deepEqual(covered,[],'botões livres com o texto aumentado em '+name)
   await page.context().close()
 }
 async function mouse() {
@@ -115,10 +123,17 @@ async function motion() {
 async function language() {
   const page=await open({...desktop,locale:'pt-BR'})
   await page.waitForURL(home+'pt-br/')
-  const [tab]=await Promise.all([page.context().waitForEvent('page'),page.locator('#language').click({button:'middle'})])
-  await tab.waitForLoadState()
-  assert.equal(tab.url(),home,'o idioma vale em uma nova aba')
-  await tab.close()
+  for(const before of ['','pt']) {
+    await page.evaluate(before=>localStorage.setItem('lumecraft-lang',before),before)
+    const [tab]=await Promise.all([page.context().waitForEvent('page'),page.locator('#language').click({button:'middle'})])
+    await tab.waitForLoadState()
+    assert.equal(tab.url(),home,'o idioma vale em uma nova aba, com escolha anterior "'+before+'"')
+    await Promise.all([tab.waitForNavigation(),tab.locator('.brand').click()])
+    await tab.waitForLoadState()
+    assert.equal(tab.url(),home,'a marca mantém o idioma')
+    await tab.close()
+  }
+  await page.evaluate(()=>localStorage.clear())
   await page.locator('#language').click()
   await page.waitForURL(home)
   await page.reload()
@@ -147,6 +162,8 @@ async function calm() {
   await page.waitForFunction(before=>document.querySelector('#cave').toDataURL()===before,before)
   await page.mouse.move(330,560)
   await reach(page,'a luz segue o mouse',async()=>await light(page,330,560)>60)
+  await page.setViewportSize({width:390,height:844})
+  await reach(page,'a luz volta inteira para a tela ao girar',async()=>await light(page,159,471)>60)
   await page.context().close()
 }
 try {

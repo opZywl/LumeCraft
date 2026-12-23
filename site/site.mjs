@@ -66,7 +66,7 @@ function resize() {
   const unit=lamp.offsetHeight/38
   pivot={x:lamp.offsetLeft+lamp.offsetWidth*.48,y:lamp.offsetTop+lamp.offsetHeight*.88}
   reach=lamp.offsetHeight*.88-4*unit;lens=6.6*unit
-  if(!light || calm.matches && (light.x>width || light.y>height)) light=rest(0)
+  if(!light || calm.matches) light=rest(0)
   goal={...light}
   wake()
 }
