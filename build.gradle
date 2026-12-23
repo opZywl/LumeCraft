@@ -57,6 +57,7 @@ tasks.named('processResources', ProcessResources) {
 
 tasks.named('jar', Jar) {
     destinationDirectory = layout.buildDirectory.dir('devlibs')
+    from 'LICENSE'
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {
