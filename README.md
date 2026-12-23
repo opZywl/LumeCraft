@@ -1,6 +1,6 @@
 <div align="center">
 <img src="docs/assets/lumecraft-banner.svg" alt="LumeCraft: a phone with a flashlight on its screen lights up the project name inside a cave" width="100%">
-<h3>Your phone becomes the flashlight of Minecraft 1.8.9.</h3>
+<h3>Your phone becomes a flashlight in Minecraft 1.8.9.</h3>
 <p>Point it at the screen and light up the cave. No app needed.</p>
 
 <a href="https://github.com/opZywl/LumeCraft/actions/workflows/build.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/opZywl/LumeCraft/build.yml?branch=main&label=build&color=ff9a3c&style=flat-square&labelColor=0b0e17" alt="Build"></a>
@@ -22,17 +22,17 @@ Leia em <a href="README.pt-BR.md">português</a><br>
 
 | Phone | Settings | Panel on the PC |
 |:---:|:---:|:---:|
-| <img src="docs/assets/celular.png" alt="Pixel art flashlight turned on, filling the phone screen" width="180"> | <img src="docs/assets/ajustes.png" alt="Settings for aiming, aperture, brightness and range" width="180"> | <img src="docs/assets/painel.png" alt="Panel with the test cave and the QR code" width="520"> |
+| <img src="docs/assets/celular.png" alt="Pixel art flashlight turned on, filling the phone screen" width="180"> | <img src="docs/assets/ajustes.png" alt="Settings for aiming, beam width, brightness and range" width="180"> | <img src="docs/assets/painel.png" alt="Panel with the test cave and the QR code" width="520"> |
 
 The panel and the phone page are in Brazilian Portuguese for now.
 
 ## The idea
 Pointing a phone's flashlight at a monitor only brightens the glass. In LumeCraft the light goes into the game: the phone tells the PC where it is pointing, and a shader lights that part of the cave. The beam fades with distance, blocks cast shadows and everything else stays dark.
 
-The phone opens a page served by your own PC, found by QR code. There is nothing to install on it.
+Scan a QR code and the phone opens a page served by your own PC. There is nothing to install on it.
 
 ## Getting started
-You need Windows with [Node.js 22](https://nodejs.org) and [JDK 17](https://adoptium.net), or newer, and Google Chrome.
+You need Windows with [Git](https://git-scm.com/download/win), [Node.js 22](https://nodejs.org) or newer, [JDK 21](https://adoptium.net/temurin/releases/?version=21) (17 to 24 also work) and Google Chrome.
 
 ```bat
 git clone https://github.com/opZywl/LumeCraft.git
@@ -40,7 +40,7 @@ cd LumeCraft
 .\abrir.cmd
 ```
 
-`abrir.cmd` ("open") checks your setup, builds the mod, starts the panel, opens Chrome and launches Minecraft 1.8.9 with the mod. The first run downloads the game and takes a few minutes.
+`abrir.cmd` ("open") checks your setup, builds the mod, starts the panel, opens Chrome and launches Minecraft 1.8.9 with the mod. The first run downloads the game and takes a few minutes. Without Git, download the [project .zip](https://github.com/opZywl/LumeCraft/archive/refs/heads/main.zip), extract it and open `abrir.cmd`.
 
 1. Scan the QR code on the panel with your phone, on the same network as the PC.
 2. Accept the certificate warning: the connection is HTTPS with a certificate created on the spot, only for your network.
@@ -52,11 +52,15 @@ No phone nearby? Click **Testar no PC** ("test on the PC") on the panel.
 | Command | What it does |
 |---|---|
 | `.\abrir.cmd` | Panel and Minecraft through Gradle. This is Forge's development client: it opens without an account, for local worlds. |
-| `.\abrir.cmd painel` | Only the panel, to use with your own Minecraft. |
+| `.\abrir.cmd painel` | Only the panel, to use with your own Minecraft. Doesn't need the JDK. |
 | `.\abrir.cmd instalar` | Builds the mod and copies it to `.minecraft\mods\1.8.9`. Use `--pasta` to choose another folder. |
 
 ### In your own Minecraft
-With [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html) installed, download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest), put it in the `mods` folder and run `.\abrir.cmd painel`. The mod is client-side only.
+1. Install [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest) and put it in the `mods` folder.
+2. Download the [project .zip](https://github.com/opZywl/LumeCraft/archive/refs/heads/main.zip), extract it and run `.\abrir.cmd painel` in its folder. This path only needs Node.js and Chrome.
+3. Scan the QR code, open the game and join a world.
+
+Only your game needs the mod. The server doesn't.
 
 ### Ways to aim
 <table>
@@ -73,7 +77,7 @@ With [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/ind
 </tr>
 </table>
 
-Tap the black background to open the settings: sensitivity, aperture, brightness, range and the physical flash, which is optional.
+Tap the black background to show the top bar, then open the settings from the icon in the corner: sensitivity, beam width, brightness, range and the physical flash, which is optional.
 
 ## How it works
 ```mermaid
@@ -83,13 +87,13 @@ flowchart LR
   B -- local HTTP --> D[Panel in Chrome]
 ```
 
-- **Bridge:** creates one key per session, delivered only through the QR code. The panel answers only the PC itself. One page controls the light at a time, and the flashlight turns off after a little over a second without a signal.
+- **Bridge:** creates one key per session, delivered only through the panel. The panel only accepts connections from the PC itself. One page controls the light at a time, and the flashlight turns off after a little over a second without a signal.
 - **Mod:** draws the beam after the world and before the hand and the interface, so the HUD is not affected.
 - **Shader:** rebuilds the position of every pixel from the depth buffer to compute range, face angle and shadow.
 - **Detail in the dark:** with 8 bits, a wall in total darkness keeps only 3 to 6 shades. While the flashlight is on, the mod switches the game's framebuffer to 16 bits, and the full texture shows up inside the beam.
 
 ## Development
-The project uses [Unimined](https://github.com/unimined/unimined) with Gradle 8.14.5 and MCP stable 20. Gradle runs on JDK 17 or newer and downloads the game's Java 8 by itself. In WebStorm, the **Painel e Minecraft**, **Compilar o mod** and **Testes** run configurations are ready to use. In IntelliJ IDEA, import the Gradle project to get Unimined's run configurations as well.
+The project uses [Unimined](https://github.com/unimined/unimined) with Gradle 8.14.5 and MCP stable 20. Gradle runs on JDK 17 to 24 and downloads the game's Java 8 by itself. Run `.\abrir.cmd` once before anything else: it installs what the commands below need. In WebStorm, the **Painel e Minecraft**, **Compilar o mod** and **Testes** run configurations are ready to use. In IntelliJ IDEA, import the Gradle project to get Unimined's run configurations as well.
 
 | Command | What it does |
 |---|---|
@@ -120,16 +124,17 @@ test/                                  tests for aiming, the bridge and the page
 To publish a version, update `version` in `package.json` and push the matching `v` tag. The workflow builds, tests and creates the release with its SHA-256.
 
 ## Troubleshooting
-- **The phone doesn't open the page:** make sure both are on the same network and allow Node.js on private networks in Windows Firewall. Guest networks usually isolate devices from each other.
+- **The phone doesn't open the page:** make sure both are on the same network. In Windows, set your home Wi-Fi as a private network (Settings > Network & internet > Wi-Fi > your network's properties) and allow Node.js on private networks in Windows Firewall. Guest networks usually isolate devices from each other.
 - **The QR code shows the wrong IP:** with a VPN or a virtual machine, the PC has several networks. Switch the network on the panel itself, below the QR code.
 - **The beam doesn't follow the phone:** the browser has to allow the motion sensor. On iPhone the request appears the first time you tap the flashlight; after allowing it, point at the center of the screen and tap again. Without that permission, use the camera or touch mode.
 - **Flash unavailable:** not every browser gives access to the flash. The light in the game works without it.
 - **Nothing changes in the game:** the panel shows whether Minecraft is connected. With OptiFine shaders on, the beam may not appear.
 
-Found another problem? [Open an issue](https://github.com/opZywl/LumeCraft/issues).
+## Contributing
+Bugs, ideas and pull requests are welcome. See [how to contribute](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md).
 
 ## License
-This repository doesn't have a license file yet, so no license is granted.
+The code and the original art are open source, under the [MIT license](LICENSE). The website's title font is [Jersey 10](https://fonts.google.com/specimen/Jersey+10), under the [SIL Open Font License](site/jersey-OFL.txt).
 
 LumeCraft is not an official Minecraft product and is not associated with Mojang or Microsoft.
 
