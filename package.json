@@ -4,13 +4,24 @@
   "private": true,
   "type": "module",
   "description": "Lanterna de bolso para Minecraft Java 1.8.9",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node host/main.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "test:link": "node test/link.mjs",
     "install-mod": "node scripts/install.mjs",
     "preview": "node host/main.mjs --open"
   },
-  "dependencies": {"qrcode": "1.5.4", "selfsigned": "5.5.0", "ws": "8.23.4"}
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "selfsigned": "5.5.0",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
 }
