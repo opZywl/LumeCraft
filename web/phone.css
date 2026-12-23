@@ -1,0 +1,40 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#000;color:#f8f4eb;font:16px system-ui,sans-serif;color-scheme:dark;overscroll-behavior:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:none}
+button{color:inherit;font:inherit;background:none;border:0;padding:12px;cursor:pointer}
+button:focus-visible{outline:2px solid #ffad47}
+#lamp{position:relative;width:min(60vw,29.96dvh);aspect-ratio:14/29;display:block;padding:0;transition:transform .08s}
+#lamp:active{transform:translateY(3px)}
+#lamp img{width:100%;height:100%;display:block;pointer-events:none}
+#lamp i{position:absolute;left:42.857%;width:14.286%;top:75.862%;height:3.449%;background:#406416}
+#lamp[aria-pressed=true] i{background:#80e324;box-shadow:0 0 7px #79c7239c}
+#lamp[aria-pressed=true]:after{content:"";position:absolute;left:7.14%;right:7.14%;height:3.45%;top:0;background:#fff3cf;box-shadow:0 -4px 22px #ffcc7b44}
+header,footer{position:absolute;transition:opacity .4s;left:0;right:0;display:flex;align-items:center;justify-content:space-between}
+header{top:max(14px,env(safe-area-inset-top));padding:0 6%}
+footer{bottom:max(6dvh,env(safe-area-inset-bottom));flex-direction:column;gap:6px;padding:0 20px;text-align:center;pointer-events:none}
+#stage.quiet header,#stage.quiet footer{opacity:0;pointer-events:none}
+#link{font-size:13px;color:#bab6b1;display:flex;gap:9px;align-items:center}
+#link:before{content:"";width:7px;height:7px;border-radius:50%;background:#e78840}
+#link.ok:before{background:#9adc5e}
+#tune{display:flex;color:#ddd}
+#hint{font-size:16px;font-weight:550}
+#detail,p,small{color:#a59f96;line-height:1.45;font-size:14px}
+dialog{padding:22px;border:1px solid #393632;background:#161513;color:#faf6f0;width:min(92%,430px);max-height:90dvh;border-radius:24px;overscroll-behavior:contain}
+dialog::backdrop{background:#000b}
+h1{font-size:21px;margin:0}
+#done{color:#ffa248;font-weight:600}
+.row,.modes,dialog label{display:flex;align-items:center;justify-content:space-between}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend,label{font-weight:550;font-size:14px}
+.modes{background:#292723;padding:4px;border-radius:12px;margin:8px 0}
+.modes button{font-size:13px;padding:12px 8px;border-radius:9px;flex:1}
+.modes button.active{background:#f99843;color:#20140a;font-weight:bold}
+#zero,#full{width:100%;background:#312e29;border-radius:12px;font-size:14px}
+label{margin:15px 0 5px}
+input{accent-color:#ff983c}
+input[type=range]{width:100%;margin:5px 0 10px}
+#flash{width:21px;height:21px}
+output{color:#ffb16c;font-variant-numeric:tabular-nums}
+small{font-size:12px;display:block}
+[hidden]{display:none!important}
+@media(max-height:470px){footer{font-size:12px;bottom:3dvh;gap:1px}#hint,#detail{font-size:12px}}
