@@ -6,19 +6,20 @@ on:
       - 'v*.*.*'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  TAG: ${{ github.ref_name }}
+
 jobs:
-  publicar:
-    name: Compilar, testar e publicar
+  compilar:
+    name: Compilar e testar
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      TAG: ${{ github.ref_name }}
 
     steps:
       - name: Baixar o código
@@ -63,7 +64,35 @@ jobs:
           cd dist
           sha256sum *.jar | tee SHA256SUMS.txt
 
+      - name: Guardar os arquivos
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publicar:
+    name: Publicar a release
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Receber os arquivos
+        uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+
       - name: Publicar a release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" dist/* --verify-tag --title "LumeCraft ${TAG#v}" --generate-notes
+          GH_REPO: ${{ github.repository }}
+          NOTAS: |
+            **English:** put the `.jar` in the `mods` folder of your Minecraft 1.8.9 with Forge, extract the source code (zip) below and run `.\abrir.cmd painel` in its folder. [Step by step](https://github.com/opZywl/LumeCraft#in-your-own-minecraft). Don't have Minecraft with Forge? [Start here](https://github.com/opZywl/LumeCraft#getting-started).
+
+            **Português:** coloque o `.jar` na pasta `mods` do seu Minecraft 1.8.9 com Forge, extraia o código-fonte (zip) abaixo e rode `.\abrir.cmd painel` na pasta dele. [Passo a passo](https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#no-seu-minecraft). Não tem o Minecraft com Forge? [Comece aqui](https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#como-usar).
+        run: gh release create "$TAG" dist/* --verify-tag --title "LumeCraft ${TAG#v}" --notes "$NOTAS" --generate-notes
