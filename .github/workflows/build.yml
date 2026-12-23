@@ -1,0 +1,138 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mod:
+    name: Mod (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Java 8 e o 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+
+      - name: Preparar o Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Compilar o mod
+        shell: bash
+        run: ./gradlew build smokeClasses --console=plain
+
+      - name: Testar a ponte com o Java 8 do jogo
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:link
+
+      - name: Enviar o mod
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: LumeCraft-1.8.9
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  painel:
+    name: Painel e celular
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar as dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Testar a mira e a ponte
+        run: npm test
+
+      - name: Testar as telas no Chrome
+        run: npm run test:browser
+
+  mundo:
+    name: Feixe dentro do Minecraft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Java 8 e o 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+
+      - name: Preparar o Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar a tela virtual
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb x11-xserver-utils libgl1-mesa-dri libxcursor1 libxrandr2 libxxf86vm1
+
+      - name: Acender a lanterna em uma caverna
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          xvfb-run -a -s '-screen 0 1280x720x24' npm run test:world
+
+      - name: Enviar as imagens
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: feixe-no-minecraft
+          path: |
+            build/smoke/
+            run/smoke/logs/latest.log
+          if-no-files-found: ignore
+          retention-days: 7
