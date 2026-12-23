@@ -78,7 +78,7 @@ final class Beam {
             glUniform2f(aimLoc,s.x,1-s.y);
             glUniform4f(projLoc,projection.get(0),projection.get(5),projection.get(10),projection.get(14));
             glUniform1f(radiusLoc,s.radius);
-            glUniform1f(powerLoc,s.brightness);
+            glUniform1f(powerLoc,s.on ? s.brightness : 0f);
             glUniform1f(rangeLoc,s.range);
             glUniform1i(marksLoc,s.markers?1:0);
             glBegin(GL_TRIANGLE_STRIP);

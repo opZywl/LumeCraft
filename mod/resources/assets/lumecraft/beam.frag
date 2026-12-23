@@ -40,7 +40,7 @@ void main() {
     }
     vec2 p=(uv-target)*resolution/resolution.y/radius;
     float r=length(p);
-    if(r>1.34 || texture2D(depthMap,uv).r>0.999995) discard;
+    if(power<=0.0 || r>1.34 || texture2D(depthMap,uv).r>0.999995) discard;
     vec3 pos=viewPosition(uv);
     float distanceToSurface=length(pos);
     if(distanceToSurface>reach) discard;

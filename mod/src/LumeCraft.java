@@ -28,7 +28,7 @@ public final class LumeCraft {
         link.aspect = (float) Display.getWidth() / Math.max(1,Display.getHeight());
         link.frameTime = System.nanoTime();
         Link.State state = link.state;
-        if (!state.on || System.nanoTime()-state.received > 1700000000L) return;
+        if ((!state.on && !state.markers) || System.nanoTime()-state.received > 1700000000L) return;
         try {
             renderer.draw(state);
         } catch (RuntimeException e) {
