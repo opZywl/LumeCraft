@@ -180,6 +180,27 @@ describe('ponte',{concurrency:true},()=>{
     await sleep(1200)
     assert.equal((await pair()).ip,wsl.ip)
   })
+  test('uma rede ligada depois aparece mesmo com o teste no PC aberto',{timeout:15000},async t=>{
+    const wifi={name:'Wi-Fi',ip:'127.0.0.2',virtual:false},cable={name:'Cabo',ip:'127.0.0.3',virtual:false}
+    let list=[]
+    const {host,key,pair}=await setup(t,{ip:undefined,networks:()=>list})
+    const live=async()=>(await fetch(host.desktopUrl+'/live')).json()
+    const trial=new WebSocket(host.desktopUrl.replace('http:','ws:')+'/beam',{origin:host.desktopUrl})
+    await once(trial,'open')
+    const frames=setInterval(()=>trial.send(JSON.stringify({...packet,key,on:false})),200)
+    t.after(()=>clearInterval(frames))
+    await sleep(400)
+    assert.equal((await live()).test,true)
+    list=[wifi]
+    await sleep(1600)
+    assert.equal((await pair()).ip,wifi.ip)
+    assert.equal((await live()).test,true)
+    const before=(await live()).pairing
+    list=[wifi,cable]
+    await sleep(1600)
+    assert.notEqual((await live()).pairing,before)
+    assert.equal((await pair()).ip,wifi.ip)
+  })
   test('trocar de rede solta até a conexão que ainda não terminou de abrir',{timeout:15000},async t=>{
     const wifi={name:'Wi-Fi',ip:'127.0.0.2',virtual:false},cable={name:'Cabo',ip:'127.0.0.3',virtual:false}
     const {host,request}=await setup(t,{ip:undefined,networks:()=>[wifi,cable]})

@@ -56,7 +56,7 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
   const token = randomBytes(24).toString('base64url'), session = randomBytes(6).toString('base64url')
   const connections = new Map(), retired = new Set(), certificates = new Map()
   let state = initial(), last=0, gameSeen=0, game=null, source=null, owner='', aspect=16/9, rendering=false
-  let desktopUrl='', phone=null, phoneOrigin='', network=null, qr=null, changes=0, changing=false, closed=false
+  let desktopUrl='', phone=null, phoneOrigin='', network=null, known='', qr=null, changes=0, changing=false, closed=false
   const udp = createSocket('udp4')
   const isPlaying = () => Date.now()-gameSeen < 2400
   const status = () => ({...state, connected:!!last, game:isPlaying(), rendering:isPlaying() && rendering, aspect})
@@ -181,7 +181,8 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
     } finally { changing=false }
   }
   async function follow() {
-    const list=await networks()
+    const list=await networks(), found=list.map(a=>a.ip).join()
+    if(found!==known) { known=found; changes++ }
     if(network && list.some(a=>a.ip===network.ip)) return
     const next=list.find(a=>!a.virtual)
     if(network || next) await use(next)
@@ -211,7 +212,7 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
         else if(ws.paired) ws.send('ok '+aspect)
       }
     },1000))
-    if(!ip) timers.push(setInterval(()=>{ if(!last) follow().catch(()=>{}) },1000))
+    if(!ip) timers.push(setInterval(()=>{ if(!last || state.test) follow().catch(()=>{}) },1000))
     return { desktopUrl, get phoneOrigin() { return phoneOrigin }, get network() { return network }, gamePort:udp.address().port, status, close }
   } catch(e) {close(); throw e}
 }
