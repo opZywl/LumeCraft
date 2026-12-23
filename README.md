@@ -59,11 +59,10 @@ No phone nearby? Click **Testar no PC** ("test on the PC") on the panel.
 With [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html) installed, download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest), put it in the `mods` folder and run `.\abrir.cmd painel`. The mod is client-side only.
 
 ### Ways to aim
-| Mode | How it works |
-|---|---|
-| **Movimento** (motion) | Uses the gyroscope. Hold the flashlight for a second to recenter. |
-| **Câmera** (camera) | The rear camera finds four marks in the corners of the screen. The image is analyzed on the phone and never leaves it. |
-| **Toque** (touch) | Drag your finger to move the beam. |
+| Movimento (motion) | Câmera (camera) | Toque (touch) |
+|:---:|:---:|:---:|
+| <img src="docs/assets/aim-motion.svg" alt="The beam follows the tilt of the phone" width="260"> | <img src="docs/assets/aim-camera.svg" alt="The phone finds the four marks in the corners of the screen" width="260"> | <img src="docs/assets/aim-touch.svg" alt="Dragging a finger on the phone moves the beam" width="260"> |
+| Uses the gyroscope. Hold the flashlight for a second to recenter. | The rear camera finds four marks in the corners of the screen. The image is analyzed on the phone and never leaves it. | Drag your finger to move the beam. |
 
 Tap the black background to open the settings: sensitivity, aperture, brightness, range and the physical flash, which is optional.
 
@@ -95,6 +94,7 @@ The project uses [Unimined](https://github.com/unimined/unimined) with Gradle 8.
 | `npm run test:shader` | The shader alone, on the graphics card |
 | `npm run test:world` | Opens the game, finds a dark cave and checks the beam pixel by pixel |
 | `npm run site` | Builds the website into `build/site` |
+| `npm run test:site` | The website in both languages, on desktop and phone |
 
 `test:world` compares the same frame before and after the shader: outside the beam, no pixel may change. The images are saved in `build/smoke`.
 

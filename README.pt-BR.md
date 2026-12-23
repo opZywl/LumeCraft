@@ -57,11 +57,10 @@ Sem o celular por perto, clique em **Testar no PC** no painel.
 Com o [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html) instalado, baixe o `.jar` em [Releases](https://github.com/opZywl/LumeCraft/releases/latest), coloque na pasta `mods` e rode `.\abrir.cmd painel`. O mod é só do cliente.
 
 ### Formas de mirar
-| Modo | Como funciona |
-|---|---|
-| **Movimento** | Usa o giroscópio. Segure a lanterna por um segundo para recentralizar. |
-| **Câmera** | A câmera traseira localiza quatro marcas nos cantos da tela. A imagem é analisada no aparelho e não sai dele. |
-| **Toque** | Arraste o dedo para mover o feixe. |
+| Movimento | Câmera | Toque |
+|:---:|:---:|:---:|
+| <img src="docs/assets/aim-motion.svg" alt="O feixe acompanha a inclinação do celular" width="260"> | <img src="docs/assets/aim-camera.svg" alt="O celular localiza as quatro marcas nos cantos da tela" width="260"> | <img src="docs/assets/aim-touch.svg" alt="Arrastar o dedo no celular move o feixe" width="260"> |
+| Usa o giroscópio. Segure a lanterna por um segundo para recentralizar. | A câmera traseira localiza quatro marcas nos cantos da tela. A imagem é analisada no aparelho e não sai dele. | Arraste o dedo para mover o feixe. |
 
 Toque no fundo preto para abrir os ajustes: sensibilidade, abertura, brilho, alcance e o flash físico, que é opcional.
 
@@ -93,6 +92,7 @@ O projeto usa [Unimined](https://github.com/unimined/unimined) com Gradle 8.14.5
 | `npm run test:shader` | Shader isolado na placa de vídeo |
 | `npm run test:world` | Abre o jogo, acha uma caverna escura e confere o feixe pixel a pixel |
 | `npm run site` | Monta o site em `build/site` |
+| `npm run test:site` | O site nos dois idiomas, no computador e no celular |
 
 O `test:world` compara o mesmo quadro antes e depois do shader: fora do feixe nenhum pixel pode mudar. As imagens ficam em `build/smoke`.
 
