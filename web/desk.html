@@ -29,9 +29,9 @@
       <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg><span>Controle<strong id="mode">Mouse</strong></span></div></div>
     </section>
     <aside>
-      <div id="pairing"><h2>Conecte o celular</h2><p>Na mesma rede Wi-Fi, leia o QR Code com a câmera do celular.</p>
+      <div id="pairing"><h2>Conecte o celular</h2><p id="invite">Na mesma rede Wi-Fi, leia o QR Code com a câmera do celular.</p>
         <div class="qr"><img id="qr" alt="Código de conexão desta sessão"></div>
-        <p class="ip"><svg viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0M12 20v.1"/></svg><span id="ip"></span></p>
+        <label class="ip"><svg viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0M12 20v.1"/></svg><select id="network" aria-label="Rede usada pelo celular"></select></label>
       </div>
       <div id="active" hidden><img src="/lamp.svg" alt=""><h2 id="power">Lanterna ligada</h2>
         <p id="hint">Mova o celular para apontar o feixe.</p>
@@ -46,10 +46,10 @@
   <form method="dialog"><button aria-label="Fechar">×</button></form>
   <p class="kicker">GUIA RÁPIDO</p><h2>Da tela para o jogo</h2>
   <ol>
-    <li><strong>Abra o Minecraft pelo Prism</strong><p>Escolha LumeCraft 1.8.9, entre em um mundo e mantenha o painel aberto.</p></li>
-    <li><strong>Escaneie o QR na mesma rede</strong><p>O endereço HTTPS usa um certificado local temporário. Confira o IP do painel. Se houver bloqueio, use “Testar no PC” ou consulte o guia do projeto.</p></li>
+    <li><strong>Abra o Minecraft 1.8.9 com o mod</strong><p>Use o abrir.cmd ou a sua instalação com Forge, entre em um mundo e mantenha o painel aberto.</p></li>
+    <li><strong>Escaneie o QR na mesma rede</strong><p>O endereço HTTPS usa um certificado local temporário: aceite o aviso do navegador. Se a página não abrir, troque a rede abaixo do QR Code ou use “Testar no PC”.</p></li>
     <li><strong>Aponte e toque na lanterna</strong><p>Com o celular em pé, aponte a traseira para o centro do monitor. Autorize o movimento. Segure a lanterna para recentralizar.</p></li>
-    <li><strong>Ajuste a mira e o flash</strong><p>Toque no fundo preto e abra os ajustes. Em Câmera, enquadre as quatro marcas rosas. Em Toque, arraste o dedo. O flash é opcional.</p></li>
+    <li><strong>Ajuste a mira e o flash</strong><p>Toque no fundo preto e abra os ajustes. Em Câmera, enquadre as quatro marcas dos cantos. Em Toque, arraste o dedo. O flash é opcional.</p></li>
   </ol>
 </dialog>
 </body></html>

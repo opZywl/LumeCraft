@@ -2,13 +2,28 @@ import {cavern} from './cave.mjs'
 const $=s=>document.querySelector(s)
 const panel=$('canvas'),c=panel.getContext('2d'),art=cavern()
 const width=panel.width,height=panel.height
-const {qr,ip,test}=await (await fetch('/pair')).json()
-$('#qr').src=qr
-$('#ip').textContent=ip
-$('#try').href=test
+const network=$('#network')
+async function pair() {
+  const {qr,ip,networks,test}=await (await fetch('/pair')).json()
+  if(qr) $('#qr').src=qr
+  $('.qr').hidden=!qr
+  $('#invite').textContent=qr?'Na mesma rede Wi-Fi, leia o QR Code com a câmera do celular.':'Conecte o PC ao Wi-Fi ou ao cabo de rede para gerar o QR Code. O teste no PC já funciona.'
+  $('#try').href=test
+  network.replaceChildren(...networks.map(n=>new Option(n.name+' · '+n.ip,n.ip,false,n.ip===ip)))
+  if(!qr) network.prepend(new Option('Nenhuma rede em uso','',true,true))
+  network.disabled=!!qr && networks.length<2
+}
+network.onchange=async()=>{await fetch('/network',{method:'POST',body:network.value});await pair()}
 $('#help').onclick=()=>$('dialog').showModal()
+$('#try').onclick=e=>{
+  const place='popup,width=390,height=780,top='+(screenY+90)+',left='+(screenX+outerWidth-430)
+  const view=window.open($('#try').href,'lumecraft',place)
+  if(!view) return
+  e.preventDefault()
+  view.focus()
+}
 $('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('.art').requestFullscreen()
-let mouse={x:.63,y:.71},data={},previous='',x=mouse.x,y=mouse.y
+let mouse={x:.63,y:.71},data={},pairing='',previous='',x=mouse.x,y=mouse.y
 panel.addEventListener('pointermove',e=>{
   const rect=panel.getBoundingClientRect()
   mouse={x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height}
@@ -17,33 +32,35 @@ function label(id,txt,ok) {
   $(id).textContent=txt
   $(id).classList.toggle('ok',!!ok)
 }
-function renderStatus(s) {
-  $('#active').hidden=!s.connected
-  $('#pairing').hidden=s.connected
-  $('#try').hidden=s.connected
-  label('#phone',s.connected?'Conectado':'Aguardando',s.connected)
+function renderStatus(s,online=true) {
+  const phone=s.connected && !s.test
+  $('#active').hidden=online && !phone
+  $('#pairing').hidden=$('#try').hidden=!online || phone
+  $('dl').hidden=!online
+  $('#connection').classList.toggle('off',!online)
+  $('#connection').lastChild.textContent=online?'Servidor local ativo':'Servidor desconectado'
+  label('#phone',phone?'Conectado':s.connected?'Teste no PC':'Aguardando',s.connected)
   label('#game',s.rendering?'No mundo':s.game?'No menu':'Aguardando',s.game)
-  label('#mode',s.connected?({sensor:'Movimento',touch:'Toque',camera:'Câmera',search:'Buscando'}[s.mode]):'Mouse')
+  label('#mode',s.connected?({sensor:'Movimento',touch:'Toque',camera:'Câmera',search:s.on?'Buscando':'Câmera'}[s.mode]):'Mouse')
   label('#live span',s.connected?'Ao vivo':'Prévia')
-  label('#power',s.on?'Lanterna ligada':'Lanterna desligada')
+  label('#power',!online?'Painel encerrado':s.on?'Lanterna ligada':'Lanterna desligada')
   label('#radius',Math.round(100*s.radius)+'%')
   label('#brightness',Math.round(100*s.brightness)+'%')
   label('#range',s.range+' blocos')
   label('#flash',s.torch?'Ligado':'Desligado')
-  label('#hint',!s.on?'Toque na lanterna para acender.':s.mode==='search'?'Enquadre as quatro marcas na tela.':s.mode==='touch'?'Arraste o dedo no celular.':'Mova o celular para apontar o feixe.')
-  label('#tip',!s.connected?'Mova o mouse sobre a caverna para experimentar a luz.':!s.game?'Abra LumeCraft 1.8.9 no Prism Launcher para levar a luz ao jogo.':s.rendering?'O mod está ativo. Toque no fundo preto do celular para acessar os ajustes.':'Entre em um mundo para ver a luz no jogo.')
+  label('#hint',!online?'Abra o LumeCraft de novo no PC. O novo QR Code aparece aqui.':!s.on?'Toque na lanterna para acender.':s.mode==='search'?'Enquadre as quatro marcas na tela.':s.mode==='touch'?'Arraste o dedo no celular.':'Mova o celular para apontar o feixe.')
+  label('#tip',!online?'Reinicie o painel e leia o novo QR Code.':!s.connected?'Mova o mouse sobre a caverna para experimentar a luz.':!s.game?'Abra o Minecraft 1.8.9 com o mod para levar a luz ao jogo.':s.rendering?'O mod está ativo. Toque no fundo preto do celular para acessar os ajustes.':'Entre em um mundo para ver a luz no jogo.')
 }
 async function poll(){
   try {
     const res=await fetch('/live',{signal:AbortSignal.timeout(1400)})
     data=await res.json()
+    if(data.pairing!==pairing) {await pair();pairing=data.pairing}
     const signature=JSON.stringify({...data,x:0,y:0})
     if(signature!==previous){renderStatus(data);previous=signature}
-    $('#connection').lastChild.textContent='Servidor local ativo'
   } catch {
-    $('#connection').lastChild.textContent='Servidor desconectado'
     data={};previous=''
-    label('#tip','Reinicie o painel e leia o novo QR Code.')
+    renderStatus(data,false)
   } finally {setTimeout(poll,document.hidden?800:data.connected?38:300)}
 }
 poll()
@@ -71,7 +88,7 @@ function draw(){
   } else {c.fillStyle='#03071687';c.fillRect(0,0,width,height)}
   if(s.markers) for(const a of [.04,.96]) for(const b of [.06,.94]){
     c.fillStyle='#000';c.fillRect(width*a-20,height*b-20,40,40)
-    c.fillStyle='#ff00ed';c.fillRect(width*a-14,height*b-14,28,28)
+    c.fillStyle='#800076';c.fillRect(width*a-14,height*b-14,28,28)
   }
   $('#live').hidden=$('#expand').hidden=!!s.markers
 }

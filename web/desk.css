@@ -20,6 +20,7 @@ h1,h2,p,dl,dd{margin:0}
 h1{font-size:clamp(33px,3.4vw,46px);line-height:1.12;letter-spacing:-1.8px;font-weight:660}
 h2{font-size:24px;letter-spacing:-.7px;font-weight:650}
 #connection{color:var(--green);gap:10px;font-size:13px;margin-bottom:5px}
+#connection.off{color:var(--amber)}
 i{width:7px;height:7px;display:inline-block;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #87e6b115}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,27vw,342px);gap:24px}
 .viewer,aside,dialog{border-radius:19px;border:1px solid var(--line);overflow:hidden;background:var(--panel)}
@@ -47,6 +48,9 @@ aside p{margin:10px auto 0;max-width:255px}
 .qr img{width:100%;display:block;image-rendering:pixelated}
 .ip{gap:8px;justify-content:center;font:13px Consolas,monospace}
 .ip svg{width:17px}
+.ip select{appearance:none;background:none;border:0;border-bottom:1px dashed #6b7280;color:inherit;font:inherit;max-width:230px;padding:2px 0;text-overflow:ellipsis;cursor:pointer}
+.ip select:disabled{border-color:transparent;cursor:default;opacity:1}
+.ip option{background:var(--panel);color:#f5f5f4}
 #try{background:var(--amber);color:#2a190c;border-radius:10px;min-height:46px;width:100%;font-size:15px;font-weight:650;gap:12px}
 #try:hover{background:#ffb675}
 #try svg{width:19px}

@@ -1,4 +1,3 @@
-// Original pixel landscape for calibration. No game resources or screenshots.
 export function cavern(){
   const canvas=document.createElement('canvas'), w=320,h=180
   canvas.width=w;canvas.height=h
@@ -29,7 +28,6 @@ export function cavern(){
     const col=x<150?'#254460':'#284663'
     box(x,0,10,140,col);pillar(x+5,0,29,78,false,col);pillar(x+4,132,27,64,true,col)
   }
-  // Old stone bridge beyond the pool
   box(95,103,111,4,'#284559')
   for(let x=100;x<213;x+=22){
     box(x,106,4,29,'#2b4c60');box(x-2,106,8,7,'#2b4c60');box(x-5,106,14,3,'#2b4c60')
@@ -63,7 +61,6 @@ export function cavern(){
     ledge(0,40+i*13,58+i*10+int(13),28,2+i%2,true)
     const x=246-i*7+int(11);ledge(x,28+i*15,320-x,27,2+i%2,true)
   }
-  // Blue mineral falls
   for(const [x,y,b] of [[105,67,9],[113,76,4],[212,87,6]]) {
     box(x,y,b,55,'#317594')
     for(let j=0;j<b;j++){
@@ -78,7 +75,6 @@ export function cavern(){
     const depth=16+Math.floor(Math.abs(x-160)/5)+int(10)
     pillar(x,0,9+int(13),depth+int(23),false,'#18273e')
   }
-  // Water, reflections and small ripples
   const ocean=c.createLinearGradient(0,136,0,180)
   ocean.addColorStop(0,'#317080');ocean.addColorStop(1,'#101c39');box(0,136,w,48,ocean)
   for(let i=0;i<330;i++){
@@ -91,7 +87,6 @@ export function cavern(){
     ledge(x,86+i*10,320-x,22,2,i%2===0)
     ledge(0,80+i*10,83-i*4+int(14),21,2,i%3===0)
   }
-  // Foreground cave lip, hanging roots and mineral clusters
   for(let x=0;x<320;x+=10){
     const len=Math.ceil(Math.abs(x-156)/15)*4+int(14)
     ledge(x,0,12,len,1)
