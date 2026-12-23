@@ -9,11 +9,23 @@ import selfsigned from 'selfsigned'
 import QRCode from 'qrcode'
 import { WebSocketServer } from 'ws'
 
-export function addresses() {
-  const options = Object.entries(networkInterfaces()).flatMap(([name, rows]) => rows
-    .filter(a => a.family === 'IPv4' && !a.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))
-    .map(a => ({ name, ip: a.address })))
-  return options.sort((a,b) => Number(/virtual|wsl|vpn|vEthernet/i.test(a.name)) - Number(/virtual|wsl|vpn|vEthernet/i.test(b.name)))
+const privateIp=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/
+const virtualMac=/^(00:00:00:00:00:00|00:ff:|00:15:5d:|00:50:56:|0a:00:27:|02:42:)/i
+const virtualName=/virtual|vmware|wsl|vpn|warp|docker|^(br-|tun|tap|wg|utun)/i
+export function addresses(interfaces=networkInterfaces(),preferred='') {
+  return Object.entries(interfaces).flatMap(([name,rows])=>rows
+    .filter(a=>a.family==='IPv4' && !a.internal && privateIp.test(a.address))
+    .map(a=>({name,ip:a.address,virtual:a.netmask==='255.255.255.255' || virtualMac.test(a.mac) || virtualName.test(name)}))
+  ).sort((a,b)=>a.virtual-b.virtual || (b.ip===preferred)-(a.ip===preferred))
+}
+async function reachable() {
+  const probe=createSocket('udp4')
+  try {
+    probe.connect(9,'192.0.2.1')
+    await once(probe,'connect')
+    return addresses(networkInterfaces(),probe.address().address)
+  } catch { return addresses() }
+  finally { probe.close() }
 }
 
 const limit = (v, min, max) => Math.min(max, Math.max(min,v))
@@ -31,114 +43,170 @@ const content = {html:'text/html',css:'text/css',mjs:'text/javascript',svg:'imag
 const publicFiles = ['phone.html','phone.mjs','aim.mjs','lamp.svg','phone.css']
 const localFiles = ['desk.html','desk.mjs','desk.css','cave.mjs']
 const loop = '127.0.0.1'
+const denied = 1008, taken = 4001
+const day = 86400000
+const timeouts = {headersTimeout:5000,requestTimeout:5000,connectionsCheckingInterval:1000}
 const headers = {
   'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; connect-src 'self' wss: ws:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   'Permissions-Policy':'microphone=(), geolocation=(), camera=(self), gyroscope=(self), accelerometer=(self)'
 }
 
-export async function start({ip = addresses()[0]?.ip || loop, webPort=18443, pcPort=18440, gamePort=18441}={}) {
-  const token = randomBytes(24).toString('base64url')
-  const tls = await selfsigned.generate([{name:'commonName',value:'LumeCraft'}],{
-    keySize:2048, algorithm:'sha256', notAfterDate:new Date(Date.now()+86400000*7),
-    extensions:[{name:'basicConstraints',cA:false},{name:'subjectAltName',altNames:[{type:7,ip}]}]
-  })
-  let state = initial(), last=0, gameSeen=0, game=null, source='', aspect=16/9, rendering=false
+export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, networks=reachable}={}) {
+  const token = randomBytes(24).toString('base64url'), session = randomBytes(6).toString('base64url')
+  const connections = new Set(), retired = new Set(), certificates = new Map()
+  let state = initial(), last=0, gameSeen=0, game=null, source=null, owner='', aspect=16/9, rendering=false
+  let desktopUrl='', phone=null, phoneOrigin='', network=null, qr=null, changes=0, changing=false, closed=false
   const udp = createSocket('udp4')
   const isPlaying = () => Date.now()-gameSeen < 2400
   const status = () => ({...state, connected:!!last, game:isPlaying(), rendering:isPlaying() && rendering, aspect})
-  function transmit() {
-    if (!game || !isPlaying()) return
-    const {on,x,y,radius,brightness,range,markers}=state
-    udp.send(['LC1',+(on && state.mode!=='search'),x,y,radius,brightness,range,+markers].join(' '),game,loop)
+  const packet = () => ['LC1',+(state.on && state.mode!=='search'),state.x,state.y,state.radius,state.brightness,state.range,+state.markers].join(' ')
+  const transmit = done => {
+    if(game && isPlaying()) udp.send(packet(),game,loop,done)
+    else done?.()
   }
   udp.on('message',(data,remote)=>{
     if(remote.address!==loop || data.length>48) return
     const match=/^LUME1 ([0-9.]+) ([01])$/.exec(data.toString())
     if(!match || !Number.isFinite(+match[1])) return
-    const ratio=limit(+match[1],.5,4)
-    if (aspect!==ratio && source?.readyState===1) source.send('ok '+ratio)
-    aspect=ratio
+    if(remote.port!==game && isPlaying() && (rendering || match[2]==='0')) return
+    aspect=limit(+match[1],.5,4)
     rendering=match[2]==='1'
     game=remote.port
     gameSeen=Date.now()
     transmit()
   })
-  function reset() { last=0; state=initial(); source=''; transmit() }
-  function accept(text, from) {
+  function reset() { last=0; state=initial(); source=null; transmit() }
+  function accept(text, from, test) {
     let msg
-    try { msg=JSON.parse(text) } catch { return false }
-    if(msg?.key!==token) return false
-    const clean=normalize(msg)
-    if(!clean) return false
-    state=clean; source=from; last=Date.now(); transmit()
-    return true
+    try { msg=JSON.parse(text) } catch { return denied }
+    const clean=msg?.key===token && normalize(msg)
+    if(!clean) return denied
+    const id=String(msg.id).slice(0,40)
+    if(retired.has(id)) return taken
+    if(id!==owner) {
+      if(owner) retired.add(owner)
+      owner=id
+      source?.close(taken)
+    }
+    state={...clean,test}; source=from; last=Date.now(); transmit()
+    return 0
   }
-  let mobileUrl, qr, desktopUrl, phoneOrigin
+  async function body(req) {
+    const parts=[]
+    let length=0
+    for await(const chunk of req) {
+      length+=chunk.length
+      if(length>768) return null
+      parts.push(chunk)
+    }
+    return Buffer.concat(parts).toString()
+  }
   const handler = local => async (req,res)=>{
-    res.setHeader('Connection','keep-alive')
     const send=(code,data='',mime='text/plain')=>res.writeHead(code,{...headers,'Content-Type':mime+'; charset=utf-8'}).end(data)
     const origin=local?desktopUrl:phoneOrigin
     if (!origin || req.headers.host!==new URL(origin).host) return send(403)
     const path=req.url
     try {
-      if (req.method==='POST' && path==='/frame' && req.headers.origin===origin) {
-        const parts=[]
-        let length=0
-        for await(const chunk of req) {
-          length+=chunk.length
-          if(length>768) return send(413)
-          parts.push(chunk)
-        }
-        return send(accept(Buffer.concat(parts).toString(),'http')?204:403)
+      if (req.method==='POST' && req.headers.origin===origin && (path==='/frame' || local && path==='/network')) {
+        const text=await body(req)
+        if(text===null) return send(413)
+        if(path==='/network') return send(await use((await networks()).find(a=>a.ip===text))?204:404)
+        const refused=accept(text,null,local)
+        return refused?send(refused===taken?409:403):send(200,String(aspect))
       }
       if (req.method!=='GET') return send(405)
-      if (local && path==='/pair') return send(200,JSON.stringify({qr,ip,test:'/phone.html#'+token}), 'application/json')
-      if (local && path==='/live') return send(200,JSON.stringify(status()),'application/json')
+      if (local && path==='/pair') return send(200,JSON.stringify({qr,ip:network?.ip,networks:await networks(),test:'/phone.html#'+token}),'application/json')
+      if (local && path==='/live') return send(200,JSON.stringify({...status(),pairing:session+changes}),'application/json')
       const file=path==='/'?(local?'desk.html':'phone.html'):path.slice(1)
       if (!publicFiles.includes(file) && !(local && localFiles.includes(file))) return send(404)
       return send(200, await readFile(new URL('../web/'+file,import.meta.url)),content[file.split('.').pop()])
     } catch { if(!res.headersSent) send(500) }
   }
-  const panel=http(handler(true))
-  const phone=https({key:tls.private,cert:tls.cert,minVersion:'TLSv1.2'},handler(false))
-  const sockets=new WebSocketServer({noServer:true,maxPayload:768,perMessageDeflate:false})
-  for(const server of [panel,phone]) {
-    server.requestTimeout=5000
+  const peers=new WebSocketServer({noServer:true,maxPayload:768,perMessageDeflate:false})
+  function guard(server,origin,local) {
     server.maxConnections=32
+    server.on('connection',socket=>{
+      if([...connections].filter(s=>s.remoteAddress===socket.remoteAddress).length>=16) return socket.destroy()
+      connections.add(socket)
+      socket.on('close',()=>connections.delete(socket))
+    })
     server.on('upgrade',(req,socket,head)=>{
-      const origin=server===panel?desktopUrl:phoneOrigin
-      if(!origin || req.headers.origin!==origin || req.headers.host!==new URL(origin).host || req.url!=='/beam') return socket.destroy()
-      sockets.handleUpgrade(req,socket,head,ws=>{
-        let authenticated=false
-        const timer=setTimeout(()=>{ if(!authenticated) ws.terminate() },3000)
+      if(!origin() || req.headers.origin!==origin() || req.headers.host!==new URL(origin()).host || req.url!=='/beam') return socket.destroy()
+      peers.handleUpgrade(req,socket,head,ws=>{
+        ws.seen=Date.now()
         ws.on('error',()=>{})
         ws.on('message',data=>{
-          if(!accept(data.toString(),ws)) return ws.close(1008)
-          if(!authenticated) { authenticated=true; ws.send('ok '+aspect) }
+          const refused=accept(data.toString(),ws,local)
+          if(refused) return ws.close(refused)
+          ws.seen=Date.now()
+          if(!ws.paired) { ws.paired=true; ws.send('ok '+aspect) }
         })
-        ws.on('close',()=>{clearTimeout(timer); if(source===ws) reset()})
+        ws.on('close',()=>{ if(source===ws) reset() })
       })
     })
+    return server
   }
-  let interval
+  async function certificate(address) {
+    if(!certificates.has(address)) certificates.set(address,await selfsigned.generate([{name:'commonName',value:'LumeCraft'}],{
+      keySize:2048, algorithm:'sha256', notBeforeDate:new Date(Date.now()-day), notAfterDate:new Date(Date.now()+day*7),
+      extensions:[{name:'basicConstraints',cA:false},{name:'subjectAltName',altNames:[{type:7,ip:address}]}]
+    }))
+    return certificates.get(address)
+  }
+  async function use(next) {
+    if(changing || closed) return false
+    if(next && next.ip===network?.ip) return true
+    changing=true
+    try {
+      phone?.close()
+      phone?.closeAllConnections()
+      phone=null; phoneOrigin=''; qr=null; network=null; changes++
+      if(!next) return false
+      const {private:key,cert}=await certificate(next.ip)
+      const server=guard(https({...timeouts,handshakeTimeout:5000,key,cert,minVersion:'TLSv1.2'},handler(false)),()=>phoneOrigin,false)
+      server.listen(webPort,next.ip)
+      await once(server,'listening')
+      server.on('error',()=>{})
+      const origin='https://'+next.ip+':'+server.address().port
+      const image=await QRCode.toDataURL(origin+'/#'+token,{width:420,margin:4,errorCorrectionLevel:'M'})
+      if(closed) { server.close(); return false }
+      phone=server; phoneOrigin=origin; qr=image; network=next; changes++
+      return true
+    } finally { changing=false }
+  }
+  async function follow() {
+    const list=await networks()
+    if(network && list.some(a=>a.ip===network.ip)) return
+    const next=list.find(a=>!a.virtual)
+    if(network || next) await use(next)
+  }
+  const panel=guard(http(timeouts,handler(true)),()=>desktopUrl,true)
+  const timers=[]
   const close=()=>{
-    clearInterval(interval)
-    reset()
-    for(const ws of sockets.clients) ws.terminate()
-    for(const server of [phone,panel]) {server.closeAllConnections(); server.close()}
-    try { udp.close() } catch {}
+    if(closed) return
+    closed=true
+    timers.forEach(clearInterval)
+    last=0; state=initial(); source=null
+    for(const ws of peers.clients) ws.terminate()
+    phone?.close(); panel.close()
+    for(const socket of connections) socket.destroy()
+    transmit(()=>{ try { udp.close() } catch {} })
   }
   try {
     udp.bind(gamePort,loop); await once(udp,'listening')
-    phone.listen(webPort,ip); await once(phone,'listening')
-    phoneOrigin='https://'+ip+':'+phone.address().port
-    mobileUrl=phoneOrigin+'/#'+token
-    qr=await QRCode.toDataURL(mobileUrl,{width:420,margin:4,errorCorrectionLevel:'M'})
+    if(ip) await use({name:'',ip})
+    else await follow()
     panel.listen(pcPort,loop); await once(panel,'listening')
     desktopUrl='http://'+loop+':'+panel.address().port
-    interval=setInterval(()=>{ if(last && Date.now()-last>1300) reset() },100)
-    return { desktopUrl, phoneOrigin, gamePort:udp.address().port, status, close }
+    timers.push(setInterval(()=>{ if(last && Date.now()-last>1300) reset() },100))
+    timers.push(setInterval(()=>{
+      for(const ws of peers.clients) {
+        if(Date.now()-ws.seen>(ws.paired?10000:3000)) ws.terminate()
+        else if(ws.paired) ws.send('ok '+aspect)
+      }
+    },1000))
+    if(!ip) timers.push(setInterval(()=>{ if(!last) follow().catch(()=>{}) },1000))
+    return { desktopUrl, get phoneOrigin() { return phoneOrigin }, get network() { return network }, gamePort:udp.address().port, status, close }
   } catch(e) {close(); throw e}
 }
-
