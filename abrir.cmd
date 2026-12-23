@@ -101,7 +101,8 @@ echo %VERDE% OK %NORMAL% Painel em %PAINEL%
 echo      1. Leia o QR Code com o celular na mesma rede Wi-Fi.
 echo      2. No jogo, abra um mundo e entre em uma caverna.
 echo      3. Aponte o celular para o centro da tela e toque na lanterna.
-echo      Se o Firewall do Windows perguntar, permita o Node.js em redes privadas.
+echo      Se o Firewall do Windows perguntar, permita o Node.js.
+echo      Se o celular nao abrir a pagina, deixe o Wi-Fi como rede privada no Windows.
 echo.
 call "%~dp0gradlew.bat" runClient --console=plain --quiet
 if errorlevel 1 goto jogofalhou
@@ -135,7 +136,7 @@ goto falha
 set "MSG=O LumeCraft precisa do Node.js 22 ou mais novo. Atualize em https://nodejs.org"
 goto falha
 :semjava
-set "MSG=JDK 17 ou mais novo nao encontrado. Instale em https://adoptium.net (o Java 8 do jogo e baixado sozinho)."
+set "MSG=Nenhum JDK do 17 ao 24 encontrado. Instale o 21 em https://adoptium.net/temurin/releases/?version=21 (o Java 8 do jogo e baixado sozinho)."
 goto falha
 :falhadependencias
 set "MSG=O npm nao conseguiu instalar as dependencias (veja acima)."
@@ -181,20 +182,21 @@ if errorlevel 1 (
 exit /b 0
 
 :java
-if defined JAVA_HOME call :java17 "%JAVA_HOME%"
+if defined JAVA_HOME call :jdk "%JAVA_HOME%"
 if defined JAVA_OK exit /b 0
 set "JAVA_HOME="
-for /f "delims=" %%j in ('where java 2^>nul') do if not defined JAVA_OK for %%d in ("%%~dpj..") do call :java17 "%%~fd"
+for /f "delims=" %%j in ('where java 2^>nul') do if not defined JAVA_OK for %%d in ("%%~dpj..") do call :jdk "%%~fd"
 if defined JAVA_OK exit /b 0
-for /d %%d in ("%USERPROFILE%\.jdks\*" "%ProgramFiles%\Eclipse Adoptium\jdk-*" "%ProgramFiles%\Java\jdk-*" "%ProgramFiles%\Microsoft\jdk-*") do if not defined JAVA_OK call :java17 "%%~fd"
+for /d %%d in ("%USERPROFILE%\.jdks\*" "%ProgramFiles%\Eclipse Adoptium\jdk-*" "%ProgramFiles%\Java\jdk-*" "%ProgramFiles%\Microsoft\jdk-*") do if not defined JAVA_OK call :jdk "%%~fd"
 exit /b 0
 
-:java17
+:jdk
 if not exist "%~1\bin\javac.exe" exit /b 0
 set "VERSAO="
 for /f "tokens=2 delims= " %%v in ('call "%~1\bin\javac.exe" -version 2^>nul') do for /f "tokens=1 delims=." %%m in ("%%v") do set "VERSAO=%%m"
 if not defined VERSAO exit /b 0
 if %VERSAO% lss 17 exit /b 0
+if %VERSAO% gtr 24 exit /b 0
 set "JAVA_HOME=%~1"
 set "JAVA_OK=1"
 exit /b 0
