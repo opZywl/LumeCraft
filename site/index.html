@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#080c17">
+<link rel="canonical" href="{{url}}{{folder}}">
+<link rel="alternate" hreflang="en" href="{{url}}">
+<link rel="alternate" hreflang="pt-BR" href="{{url}}pt-br/">
+<link rel="alternate" hreflang="x-default" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LumeCraft">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}{{folder}}">
+<meta property="og:image" content="{{url}}social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{{ogLocale}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{base}}lumecraft-icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{base}}jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{base}}site.css">
+<script>
+try {
+  const choice=localStorage.getItem('lumecraft-lang')
+  if(document.documentElement.lang==='en' && (choice==='pt' || !choice && /^pt/i.test(navigator.language))) location.replace('pt-br/'+location.hash)
+} catch {}
+</script>
+<script type="module" src="{{base}}site.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#content">{{skip}}</a>
+<div class="hero">
+  <canvas id="cave" aria-hidden="true"></canvas>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="{{base}}lamp.svg" alt="" width="14" height="29"><span>Lume<b>Craft</b></span></a>
+    <nav>
+      <a class="section" href="#how">{{navHow}}</a>
+      <a class="section" href="#aim">{{navAim}}</a>
+      <a class="section" href="#install">{{navInstall}}</a>
+      <a id="language" href="{{other}}" hreflang="{{otherLang}}" lang="{{otherLang}}" data-choice="{{choice}}">{{otherName}}</a>
+    </nav>
+  </header>
+  <div class="wrap pitch">
+    <h1>{{headline}} <span>{{headlineLit}}</span></h1>
+    <p>{{lead}}</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/opZywl/LumeCraft/releases/latest">{{download}}</a>
+      <a class="button quiet" href="https://github.com/opZywl/LumeCraft">{{code}}</a>
+    </div>
+  </div>
+  <button id="lamp" type="button" aria-pressed="true" aria-label="{{lamp}}">{{phone}}</button>
+  <div class="wrap tips">
+    <button id="motion" type="button" hidden>{{motion}}</button>
+    <p id="hint" role="status" data-motion="{{hintMotion}}" data-denied="{{hintDenied}}"><span class="mouse">{{hint}}</span><span class="finger">{{hintTouch}}</span></p>
+    <a class="credit" href="https://lucas-lima.xyz">lucas-lima.xyz</a>
+  </div>
+</div>
+
+<main id="content">
+  <section class="game moss">
+    <div class="wrap">
+      <h2>{{gameTitle}}</h2>
+      <p class="intro">{{gameLead}}</p>
+      <div class="split">
+        <picture class="frame">
+          <source media="(prefers-reduced-motion: reduce)" srcset="{{base}}jogo.webp">
+          <img src="{{base}}demo.webp" alt="{{gameAlt}}" width="960" height="540" loading="lazy">
+        </picture>
+        <dl>
+          <div><dt>{{fact1}}</dt><dd>{{fact1Text}}</dd></div>
+          <div><dt>{{fact2}}</dt><dd>{{fact2Text}}</dd></div>
+          <div><dt>{{fact3}}</dt><dd>{{fact3Text}}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="how moss">
+    <div class="wrap">
+      <h2>{{howTitle}}</h2>
+      <ol class="path">
+        <li>
+          <img class="device" src="{{base}}celular.png" alt="{{step1Alt}}" width="430" height="884" loading="lazy">
+          <h3>{{step1}}</h3>
+          <p>{{step1Text}}</p>
+        </li>
+        <li>
+          <span class="frame"><img src="{{base}}painel.png" alt="{{step2Alt}}" width="1366" height="836" loading="lazy"></span>
+          <h3>{{step2}}</h3>
+          <p>{{step2Text}}</p>
+        </li>
+        <li>
+          <span class="frame"><img src="{{base}}jogo.webp" alt="{{step3Alt}}" width="800" height="600" loading="lazy"></span>
+          <h3>{{step3}}</h3>
+          <p>{{step3Text}}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="aim" class="aim moss">
+    <div class="wrap">
+      <h2>{{aimTitle}}</h2>
+      <ul class="modes">
+        <li><img src="{{base}}aim-motion.svg" alt="" width="360" height="288" loading="lazy"><h3>{{aim1}}</h3><p>{{aim1Text}}</p></li>
+        <li><img src="{{base}}aim-camera.svg" alt="" width="360" height="288" loading="lazy"><h3>{{aim2}}</h3><p>{{aim2Text}}</p></li>
+        <li><img src="{{base}}aim-touch.svg" alt="" width="360" height="288" loading="lazy"><h3>{{aim3}}</h3><p>{{aim3Text}}</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap split">
+      <div>
+        <h2>{{installTitle}}</h2>
+        <p class="intro">{{installLead}}</p>
+        <div class="terminal frame">
+          <pre><code id="commands">git clone https://github.com/opZywl/LumeCraft.git
+cd LumeCraft
+.\abrir.cmd</code></pre>
+          <button id="copy" type="button" data-done="{{copied}}">{{copy}}</button>
+        </div>
+        <p>{{installNeeds}}</p>
+      </div>
+      <div class="own">
+        <h3>{{ownTitle}}</h3>
+        <ol>
+          <li>{{own1}}</li>
+          <li>{{own2}}</li>
+          <li>{{own3}}</li>
+        </ol>
+        <a class="button dark" href="{{readmeUrl}}">{{readme}}</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <img src="{{base}}lumecraft-icon.svg" alt="{{iconAlt}}" width="120" height="120" loading="lazy">
+  <div>
+    <p>{{made}} <a href="https://lucas-lima.xyz">Lucas Lima (Zywl)</a> · <a href="https://github.com/opZywl">@opZywl</a> · <a href="https://github.com/opZywl/LumeCraft/issues">{{issues}}</a></p>
+    <p class="legal">{{legal}}</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -13,9 +13,11 @@
     "build": "node scripts/gradle.mjs build",
     "minecraft": "node scripts/gradle.mjs runClient",
     "install-mod": "node scripts/install.mjs",
+    "site": "node scripts/site.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.mjs",
     "test:link": "node test/link.mjs",
+    "test:site": "node test/site.mjs",
     "test:shader": "node scripts/gradle.mjs shaderSmoke --console=plain --quiet",
     "test:world": "node test/world.mjs"
   },
