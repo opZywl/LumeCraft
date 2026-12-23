@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Painel e Minecraft" type="CompoundRunConfigurationType">
+    <toRun name="Minecraft 1.8.9" type="js.build_tools.npm" />
+    <toRun name="Painel" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>
