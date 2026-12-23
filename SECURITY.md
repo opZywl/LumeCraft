@@ -25,7 +25,7 @@ Do not send QR codes or links from a session that is still open: they carry its 
 | Your local IP, port `18443` | Devices on your network | Phone page, over HTTPS |
 | `127.0.0.1:18441` (UDP) | Only your PC | Connection with the mod |
 
-- **Key:** every session creates a random key, delivered only through the panel. Without it, a device on your network can open the phone page but cannot control the light. The key stops working when you close the panel's minimized window. Closing the Chrome tab or the game does not end the session. If someone else scanned the QR code, close that window and open it again to get a new key.
+- **Key:** every session creates a random key, delivered only through the panel. Without it, a device on your network can open the phone page but cannot control the light. The key stops working when you close the panel's minimized window or, if you started it with npm, when you stop the command with Ctrl+C. Closing the Chrome tab or the game does not end the session. If someone else scanned the QR code, end the session this way and open the panel again to get a new key.
 - **Limits:** the phone can only send the values of the light, and the server keeps each one within a fixed range. It does not run commands and only serves the files of its own pages.
 - **Panel:** answers only your PC. Another website open in your browser cannot read it or send commands to it.
 - **Camera:** the image is analyzed on the phone. Only the position of the aim goes to the PC.
