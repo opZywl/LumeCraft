@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/opZywl/LumeCraft/security/advisories/new
+    about: Security flaws are handled privately. Do not open a public issue. / Falhas de segurança são tratadas em privado.
+  - name: Troubleshooting
+    url: https://github.com/opZywl/LumeCraft/blob/main/README.md#troubleshooting
+    about: The phone doesn't open the page, the beam doesn't follow the phone and other common cases.
+  - name: Se algo não funcionar
+    url: https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#se-algo-n%C3%A3o-funcionar
+    about: O celular não abre a página, o feixe não segue o celular e outros casos comuns.

@@ -1,0 +1,78 @@
+name: Report a bug
+description: Something does not work as it should. / Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The more details, the faster it gets fixed.
+        You can write in English or Portuguese. / Pode escrever em português.
+
+        **Do not post the QR code while the panel is open:** it carries the key of your session.
+        **Não publique o QR Code com o painel aberto:** ele carrega a chave da sua sessão.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen? / Onde aconteceu?
+      options:
+        - Phone page / Página do celular
+        - Panel on the PC / Painel no PC
+        - Light inside the game / Luz dentro do jogo
+        - Install or launcher (abrir.cmd) / Instalação ou abertura (abrir.cmd)
+        - Website / Site
+        - Other / Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Aiming mode / Modo de mira
+      options:
+        - Movimento (motion)
+        - Câmera (camera)
+        - Toque (touch)
+        - Does not matter / Não faz diferença
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: Describe the problem and the error message, if one shows up. / Descreva o problema e a mensagem de erro, se aparecer.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce / Como reproduzir
+      placeholder: |
+        1. Opened abrir.cmd ...
+        2. Scanned the QR code with ...
+        3. Tapped ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / O que você esperava?
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and browser / Celular e navegador
+      placeholder: Galaxy S23, Chrome
+  - type: input
+    id: pc
+    attributes:
+      label: System and graphics card / Sistema e placa de vídeo
+      placeholder: Windows 11, Intel Iris Xe
+  - type: input
+    id: mods
+    attributes:
+      label: Other mods / Outros mods
+      placeholder: OptiFine
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        If the problem is in the game, paste the end of run/client/logs/latest.log, or of .minecraft/logs/latest.log in your own Minecraft. The log may show your user name and folders: remove what you don't want to publish.
+        Se o problema for no jogo, cole o fim de um desses arquivos. O log pode mostrar o seu nome de usuário e as suas pastas: apague o que não quiser publicar.
+      render: shell
