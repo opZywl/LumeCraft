@@ -53,7 +53,7 @@ No phone nearby? Click **Testar no PC** ("test on the PC") on the panel.
 |---|---|
 | `.\abrir.cmd` | Panel and Minecraft through Gradle. This is Forge's development client: it opens without an account, for local worlds. |
 | `.\abrir.cmd painel` | Only the panel, to use with your own Minecraft. Doesn't need the JDK. |
-| `.\abrir.cmd instalar` | Builds the mod and copies it to `.minecraft\mods\1.8.9`. Use `--pasta` to choose another folder. |
+| `.\abrir.cmd instalar` | Builds the mod and copies it to `.minecraft\mods\1.8.9`, replacing any LumeCraft already there or in `mods`. Use `--pasta` to choose another folder. |
 
 ### In your own Minecraft
 1. Install [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest) and put it in the `mods` folder.

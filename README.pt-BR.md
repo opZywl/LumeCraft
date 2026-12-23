@@ -51,7 +51,7 @@ Sem o celular por perto, clique em **Testar no PC** no painel.
 |---|---|
 | `.\abrir.cmd` | Painel e Minecraft pelo Gradle. É o cliente de desenvolvimento do Forge: abre sem conta, para mundos locais. |
 | `.\abrir.cmd painel` | Só o painel, para usar com o seu próprio Minecraft. Não precisa do JDK. |
-| `.\abrir.cmd instalar` | Compila o mod e copia para `.minecraft\mods\1.8.9`. Use `--pasta` para escolher outra pasta. |
+| `.\abrir.cmd instalar` | Compila o mod e copia para `.minecraft\mods\1.8.9`, no lugar do LumeCraft que já estiver lá ou em `mods`. Use `--pasta` para escolher outra pasta. |
 
 ### No seu Minecraft
 1. Instale o [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), baixe o `.jar` em [Releases](https://github.com/opZywl/LumeCraft/releases/latest) e coloque na pasta `mods`.
