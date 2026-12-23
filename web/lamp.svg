@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 29" shape-rendering="crispEdges">
+  <title>Lanterna laranja de bolso</title>
+  <!-- Lente e refletor -->
+  <path fill="#ac8c76" d="M1 0h12v1h1v1H0V1h1z"/>
+  <path fill="#e3bd96" d="M1 0h11v1H1z"/>
+  <path fill="#f6d6a1" d="M2 0h1v1H2z"/>
+  <path fill="#efc99a" d="M0 1h13v1H0z"/>
+  <path fill="#8c300c" d="M0 2h14v3h-1v1h-1v1h-1v1H3V7H2V6H1V5H0z"/>
+  <path fill="#c14b0b" d="M0 2h13v2h-1v2h-1v1h-1v1H3V7H2V6H1V5H0z"/>
+  <path fill="#ed781d" d="M0 2h1v2h1v2H1V5H0zM2 6h1v1H2zM3 7h1v1H3z"/>
+  <path fill="#461b0c" d="M3 8h8v1H3z"/>
+  <!-- Interruptor rebaixado -->
+  <path fill="#18120e" d="M3 9h8v8H3z"/>
+  <path fill="#4e3c32" d="M4 9h6v7H4z"/>
+  <path fill="#766154" d="M4 9h6v1H4z"/>
+  <path fill="#44342b" d="M4 10h6v1H4zm0 2h6v1H4zm0 2h6v1H4z"/>
+  <path fill="#302117" d="M4 16h6v1H4z"/>
+  <!-- Empunhadura e indicador -->
+  <path fill="#34160a" d="M3 17h8v11H3z"/>
+  <path fill="#963209" d="M3 18h8v9H3z"/>
+  <path fill="#c54c0d" d="M3 18h7v1H3zm0 2h7v1H3zm0 2h7v1H3zm0 2h7v1H3zm0 2h7v1H3z"/>
+  <path fill="#eb741d" d="M3 18h1v1H3zm0 2h1v1H3zm0 2h1v1H3zm0 2h1v1H3zm0 2h1v1H3z"/>
+  <path fill="#784013" d="M6 22h2v1H6z"/>
+  <path fill="#a48b6b" d="M3 28h8v1H3z"/>
+  <path fill="#e4bd88" d="M4 28h6v1H4z"/>
+</svg>

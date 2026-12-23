@@ -1,0 +1,12 @@
+node_modules/
+.idea/
+build/
+dist/
+*.log
+*.pem
+*.key
+*.p12
+.env*
+.DS_Store
+*.jks
+*.iml
