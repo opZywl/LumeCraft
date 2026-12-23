@@ -59,10 +59,19 @@ No phone nearby? Click **Testar no PC** ("test on the PC") on the panel.
 With [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html) installed, download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest), put it in the `mods` folder and run `.\abrir.cmd painel`. The mod is client-side only.
 
 ### Ways to aim
-| Movimento (motion) | Câmera (camera) | Toque (touch) |
-|:---:|:---:|:---:|
-| <img src="docs/assets/aim-motion.svg" alt="The beam follows the tilt of the phone" width="260"> | <img src="docs/assets/aim-camera.svg" alt="The phone finds the four marks in the corners of the screen" width="260"> | <img src="docs/assets/aim-touch.svg" alt="Dragging a finger on the phone moves the beam" width="260"> |
-| Uses the gyroscope. Hold the flashlight for a second to recenter. | The rear camera finds four marks in the corners of the screen. The image is analyzed on the phone and never leaves it. | Drag your finger to move the beam. |
+<table>
+<tr><th width="33%">Movimento (motion)</th><th width="33%">Câmera (camera)</th><th width="33%">Toque (touch)</th></tr>
+<tr>
+<td align="center"><img src="docs/assets/aim-motion.svg" alt="The beam follows the tilt of the phone" width="260"></td>
+<td align="center"><img src="docs/assets/aim-camera.svg" alt="The phone finds the four marks in the corners of the screen" width="260"></td>
+<td align="center"><img src="docs/assets/aim-touch.svg" alt="Dragging a finger on the phone moves the beam" width="260"></td>
+</tr>
+<tr>
+<td valign="top">Uses the gyroscope. Hold the flashlight for a second to recenter.</td>
+<td valign="top">The rear camera finds four marks in the corners of the screen. The image is analyzed on the phone and never leaves it.</td>
+<td valign="top">Drag your finger to move the beam.</td>
+</tr>
+</table>
 
 Tap the black background to open the settings: sensitivity, aperture, brightness, range and the physical flash, which is optional.
 
@@ -70,9 +79,8 @@ Tap the black background to open the settings: sensitivity, aperture, brightness
 ```mermaid
 flowchart LR
   A[Phone<br>gyroscope, camera or touch] -- HTTPS and WebSocket --> B[Node.js bridge<br>validates and limits the data]
-  B -- local UDP --> C[Forge 1.8.9 mod]
-  C --> D[GLSL shader<br>beam, shadow and range]
-  B -- local HTTP --> E[Panel in Chrome]
+  B -- local UDP --> C[Forge 1.8.9 mod<br>GLSL shader: beam,<br>shadow and range]
+  B -- local HTTP --> D[Panel in Chrome]
 ```
 
 - **Bridge:** creates one key per session, delivered only through the QR code. The panel answers only the PC itself. One page controls the light at a time, and the flashlight turns off after a little over a second without a signal.

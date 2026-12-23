@@ -57,10 +57,19 @@ Sem o celular por perto, clique em **Testar no PC** no painel.
 Com o [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html) instalado, baixe o `.jar` em [Releases](https://github.com/opZywl/LumeCraft/releases/latest), coloque na pasta `mods` e rode `.\abrir.cmd painel`. O mod é só do cliente.
 
 ### Formas de mirar
-| Movimento | Câmera | Toque |
-|:---:|:---:|:---:|
-| <img src="docs/assets/aim-motion.svg" alt="O feixe acompanha a inclinação do celular" width="260"> | <img src="docs/assets/aim-camera.svg" alt="O celular localiza as quatro marcas nos cantos da tela" width="260"> | <img src="docs/assets/aim-touch.svg" alt="Arrastar o dedo no celular move o feixe" width="260"> |
-| Usa o giroscópio. Segure a lanterna por um segundo para recentralizar. | A câmera traseira localiza quatro marcas nos cantos da tela. A imagem é analisada no aparelho e não sai dele. | Arraste o dedo para mover o feixe. |
+<table>
+<tr><th width="33%">Movimento</th><th width="33%">Câmera</th><th width="33%">Toque</th></tr>
+<tr>
+<td align="center"><img src="docs/assets/aim-motion.svg" alt="O feixe acompanha a inclinação do celular" width="260"></td>
+<td align="center"><img src="docs/assets/aim-camera.svg" alt="O celular localiza as quatro marcas nos cantos da tela" width="260"></td>
+<td align="center"><img src="docs/assets/aim-touch.svg" alt="Arrastar o dedo no celular move o feixe" width="260"></td>
+</tr>
+<tr>
+<td valign="top">Usa o giroscópio. Segure a lanterna por um segundo para recentralizar.</td>
+<td valign="top">A câmera traseira localiza quatro marcas nos cantos da tela. A imagem é analisada no aparelho e não sai dele.</td>
+<td valign="top">Arraste o dedo para mover o feixe.</td>
+</tr>
+</table>
 
 Toque no fundo preto para abrir os ajustes: sensibilidade, abertura, brilho, alcance e o flash físico, que é opcional.
 
@@ -68,9 +77,8 @@ Toque no fundo preto para abrir os ajustes: sensibilidade, abertura, brilho, alc
 ```mermaid
 flowchart LR
   A[Celular<br>giroscópio, câmera ou toque] -- HTTPS e WebSocket --> B[Ponte em Node.js<br>valida e limita os dados]
-  B -- UDP local --> C[Mod Forge 1.8.9]
-  C --> D[Shader GLSL<br>feixe, sombra e alcance]
-  B -- HTTP local --> E[Painel no Chrome]
+  B -- UDP local --> C[Mod Forge 1.8.9<br>shader GLSL: feixe,<br>sombra e alcance]
+  B -- HTTP local --> D[Painel no Chrome]
 ```
 
 - **Ponte:** cria uma chave por sessão, entregue só pelo QR Code. O painel atende apenas o próprio PC. Uma página controla a luz por vez, e sem sinal por pouco mais de um segundo a lanterna apaga.
