@@ -111,7 +111,10 @@ export async function start({ip, webPort=18443, pcPort=18440, gamePort=18441, ne
       if (req.method==='POST' && req.headers.origin===origin && (path==='/frame' || local && path==='/network')) {
         const text=await body(req)
         if(text===null) return send(413)
-        if(path==='/network') return send(await use((await networks()).find(a=>a.ip===text))?204:404)
+        if(path==='/network') {
+          const next=(await networks()).find(a=>a.ip===text)
+          return send(next && await use(next)?204:404)
+        }
         const refused=accept(text,null,local)
         return refused?send(refused===taken?409:403):send(200,String(aspect))
       }

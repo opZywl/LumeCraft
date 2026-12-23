@@ -164,6 +164,7 @@ describe('ponte',{concurrency:true},()=>{
     assert.equal((await pair()).ip,phone.ip)
     const choose=ip=>fetch(host.desktopUrl+'/network',{method:'POST',headers:{origin:host.desktopUrl},body:ip}).then(res=>res.status)
     assert.equal(await choose('10.9.9.9'),404)
+    assert.equal((await pair()).ip,phone.ip)
     assert.equal(await choose(wsl.ip),204)
     assert.equal((await pair()).ip,wsl.ip)
     await sleep(1200)
