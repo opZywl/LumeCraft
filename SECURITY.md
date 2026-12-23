@@ -17,7 +17,7 @@ Include what happens, how to reproduce it and what the impact is. Reports are re
 
 Do not send QR codes or links from a session that is still open: they carry its key.
 
-## What stays open while you play
+## What stays open while the panel is running
 
 | Address | Who can reach it | What it is for |
 |---|---|---|
@@ -25,7 +25,7 @@ Do not send QR codes or links from a session that is still open: they carry its 
 | Your local IP, port `18443` | Devices on your network | Phone page, over HTTPS |
 | `127.0.0.1:18441` (UDP) | Only your PC | Connection with the mod |
 
-- **Key:** every session creates a random key, delivered only through the panel. Without it, a device on your network can open the phone page but cannot control the light. The key stops working when you close the panel's minimized window. Closing only the Chrome tab keeps the session open.
+- **Key:** every session creates a random key, delivered only through the panel. Without it, a device on your network can open the phone page but cannot control the light. The key stops working when you close the panel's minimized window. Closing the Chrome tab or the game does not end the session. If someone else scanned the QR code, close that window and open it again to get a new key.
 - **Limits:** the phone can only send the values of the light, and the server keeps each one within a fixed range. It does not run commands and only serves the files of its own pages.
 - **Panel:** answers only your PC. Another website open in your browser cannot read it or send commands to it.
 - **Camera:** the image is analyzed on the phone. Only the position of the aim goes to the PC.
@@ -33,7 +33,7 @@ Do not send QR codes or links from a session that is still open: they carry its 
 
 ## Use it on a network you trust
 
-The HTTPS certificate is created by your own PC, so the browser warns you the first time. On a network with people you don't trust, someone could answer in place of your PC, and you would see the same warning.
+Your own PC creates the HTTPS certificate each time the panel starts, so the browser warns you in every new session. On a network with people you don't trust, someone could answer in place of your PC, and you would see the same warning. That person would get the key and, if you allowed the camera, would see its image.
 
 Exposing port `18443` to the internet, through port forwarding or a tunnel, is not a supported use.
 

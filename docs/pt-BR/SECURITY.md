@@ -17,7 +17,7 @@ Inclua o que acontece, como reproduzir e qual o impacto. O relato é analisado o
 
 Não envie QR Codes nem links de uma sessão ainda aberta: eles carregam a chave dela.
 
-## O que fica aberto enquanto você joga
+## O que fica aberto enquanto o painel roda
 
 | Endereço | Quem alcança | Para que serve |
 |---|---|---|
@@ -25,7 +25,7 @@ Não envie QR Codes nem links de uma sessão ainda aberta: eles carregam a chave
 | O seu IP local, porta `18443` | Aparelhos da sua rede | Página do celular, por HTTPS |
 | `127.0.0.1:18441` (UDP) | Só o seu PC | Conexão com o mod |
 
-- **Chave:** cada sessão cria uma chave aleatória, entregue só pelo painel. Sem ela, um aparelho da sua rede até abre a página do celular, mas não controla a luz. A chave deixa de valer quando você fecha a janela minimizada do painel. Fechar só a aba do Chrome mantém a sessão aberta.
+- **Chave:** cada sessão cria uma chave aleatória, entregue só pelo painel. Sem ela, um aparelho da sua rede até abre a página do celular, mas não controla a luz. A chave deixa de valer quando você fecha a janela minimizada do painel. Fechar a aba do Chrome ou o jogo não encerra a sessão. Se outra pessoa leu o QR Code, feche essa janela e abra de novo para trocar a chave.
 - **Limites:** o celular só envia os valores da luz, e o servidor mantém cada um dentro de uma faixa fixa. Ele não executa comandos e só entrega os arquivos das próprias páginas.
 - **Painel:** atende apenas o seu PC. Outro site aberto no seu navegador não consegue ler o painel nem mandar comandos para ele.
 - **Câmera:** a imagem é analisada no celular. Só a posição da mira vai para o PC.
@@ -33,7 +33,7 @@ Não envie QR Codes nem links de uma sessão ainda aberta: eles carregam a chave
 
 ## Use em uma rede de confiança
 
-O certificado HTTPS é criado pelo seu próprio PC, por isso o navegador avisa na primeira vez. Em uma rede com pessoas em quem você não confia, alguém poderia responder no lugar do seu PC, e o aviso seria o mesmo.
+O seu próprio PC cria o certificado HTTPS cada vez que o painel abre, por isso o navegador avisa a cada nova sessão. Em uma rede com pessoas em quem você não confia, alguém poderia responder no lugar do seu PC, e o aviso seria o mesmo. Essa pessoa receberia a chave e, se você liberasse a câmera, veria a imagem.
 
 Expor a porta `18443` na internet, por redirecionamento de porta ou túnel, não é um uso suportado.
 
