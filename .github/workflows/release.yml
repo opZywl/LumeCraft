@@ -92,7 +92,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NOTAS: |
-            **English:** put the `.jar` in the `mods` folder of your Minecraft 1.8.9 with Forge, extract the source code (zip) below and run `.\abrir.cmd painel` in its folder. [Step by step](https://github.com/opZywl/LumeCraft#in-your-own-minecraft). Don't have Minecraft with Forge? [Start here](https://github.com/opZywl/LumeCraft#getting-started).
+            **English:** put the `.jar` in the `mods` folder of your Minecraft 1.8.9 with Forge (if you are updating, delete the previous one), extract the source code (zip) below and run `.\abrir.cmd painel` in its folder. [Step by step](https://github.com/opZywl/LumeCraft#in-your-own-minecraft). Don't have Minecraft with Forge? [Start here](https://github.com/opZywl/LumeCraft#getting-started).
 
-            **Português:** coloque o `.jar` na pasta `mods` do seu Minecraft 1.8.9 com Forge, extraia o código-fonte (zip) abaixo e rode `.\abrir.cmd painel` na pasta dele. [Passo a passo](https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#no-seu-minecraft). Não tem o Minecraft com Forge? [Comece aqui](https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#como-usar).
+            **Português:** coloque o `.jar` na pasta `mods` do seu Minecraft 1.8.9 com Forge (se for atualizar, apague o anterior), extraia o código-fonte (zip) abaixo e rode `.\abrir.cmd painel` na pasta dele. [Passo a passo](https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#no-seu-minecraft). Não tem o Minecraft com Forge? [Comece aqui](https://github.com/opZywl/LumeCraft/blob/main/README.pt-BR.md#como-usar).
         run: gh release create "$TAG" dist/* --verify-tag --title "LumeCraft ${TAG#v}" --notes "$NOTAS" --generate-notes

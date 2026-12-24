@@ -56,7 +56,7 @@ No phone nearby? Click **Testar no PC** ("test on the PC") on the panel.
 | `.\abrir.cmd instalar` | Builds the mod and copies it to `.minecraft\mods\1.8.9`, replacing any LumeCraft already there or in `mods`. Use `--pasta` to choose another folder. |
 
 ### In your own Minecraft
-1. Install [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest) and put it in the `mods` folder.
+1. Install [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), download the `.jar` from [Releases](https://github.com/opZywl/LumeCraft/releases/latest) and put it in the `mods` folder. Updating? Delete the previous LumeCraft `.jar`: with two, the game doesn't open.
 2. Download the [project .zip](https://github.com/opZywl/LumeCraft/archive/refs/heads/main.zip), extract it and run `.\abrir.cmd painel` in its folder. This path only needs Node.js and Chrome.
 3. Scan the QR code, open the game and join a world.
 

@@ -54,7 +54,7 @@ Sem o celular por perto, clique em **Testar no PC** no painel.
 | `.\abrir.cmd instalar` | Compila o mod e copia para `.minecraft\mods\1.8.9`, no lugar do LumeCraft que já estiver lá ou em `mods`. Use `--pasta` para escolher outra pasta. |
 
 ### No seu Minecraft
-1. Instale o [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), baixe o `.jar` em [Releases](https://github.com/opZywl/LumeCraft/releases/latest) e coloque na pasta `mods`.
+1. Instale o [Forge 1.8.9](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.8.9.html), baixe o `.jar` em [Releases](https://github.com/opZywl/LumeCraft/releases/latest) e coloque na pasta `mods`. Vai atualizar? Apague o `.jar` anterior do LumeCraft: com dois, o jogo não abre.
 2. Baixe o [.zip do projeto](https://github.com/opZywl/LumeCraft/archive/refs/heads/main.zip), extraia e rode `.\abrir.cmd painel` na pasta dele. Esse caminho só precisa do Node.js e do Chrome.
 3. Leia o QR Code, abra o jogo e entre em um mundo.
 
